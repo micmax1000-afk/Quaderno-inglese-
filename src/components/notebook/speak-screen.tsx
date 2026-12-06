@@ -1,0 +1,152 @@
+import { useEffect, useMemo, useState } from "react";
+import { Mic, Volume2 } from "lucide-react";
+import { listenFor } from "@/lib/notebook/content";
+import { similarity } from "@/lib/notebook/score";
+import { speakEnglish, startDictation } from "@/lib/notebook/speech";
+import { useNotebook } from "@/lib/notebook/store";
+import { askTutor } from "@/lib/notebook/tutor";
+import type { TutorResult } from "@/lib/notebook/types";
+import { Panel, PrimaryButton, QuietButton } from "./ui";
+
+export function SpeakScreen() {
+  const settings = useNotebook((s) => s.settings);
+  const record = useNotebook((s) => s.record);
+  const items = useMemo(() => listenFor(settings.level), [settings.level]);
+  const [index, setIndex] = useState(0);
+  const [heard, setHeard] = useState("");
+  const [score, setScore] = useState<number | null>(null);
+  const [listening, setListening] = useState(false);
+  const [micNote, setMicNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [tutor, setTutor] = useState<TutorResult | null>(null);
+  const [tutorError, setTutorError] = useState("");
+  const item = items[index % Math.max(items.length, 1)];
+
+  useEffect(() => {
+    if (!item || !settings.autoSpeak) return;
+    const id = window.setTimeout(() => speakEnglish(item.en, settings.speechRate), 250);
+    return () => window.clearTimeout(id);
+  }, [item, settings.autoSpeak, settings.speechRate]);
+
+  function next() {
+    setIndex((value) => value + 1);
+    setHeard("");
+    setScore(null);
+    setTutor(null);
+    setTutorError("");
+    setMicNote("");
+  }
+
+  function check() {
+    if (!item) return;
+    setScore(similarity(heard, item.en));
+    record("speak");
+  }
+
+  function listen() {
+    if (!item) return;
+    setMicNote("");
+    const rec = startDictation(
+      (text) => setHeard(text),
+      () => setListening(false),
+    );
+    if (!rec) {
+      setMicNote("Il microfono non è disponibile qui. Puoi scrivere quello che hai sentito.");
+      return;
+    }
+    setListening(true);
+  }
+
+  async function evaluate() {
+    if (!item || !heard.trim()) {
+      setTutorError("Prima ascolta e prova a ripetere.");
+      return;
+    }
+    if (!settings.aiEnabled) {
+      setTutorError("Il tutor è spento. Il confronto qui sopra resta sul dispositivo.");
+      return;
+    }
+    setBusy(true);
+    setTutorError("");
+    try {
+      const result = await askTutor({
+        data: {
+          task: "repeat",
+          level: settings.level,
+          text: heard.trim(),
+          context: `Target sentence: ${item.en}. Italian cue: ${item.it}`,
+          example: item.en,
+          history: [],
+        },
+      });
+      if (result.ok) setTutor(result);
+      else setTutorError(result.error);
+    } catch {
+      setTutorError("Tutor non raggiungibile.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!item) return null;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <h1 className="font-display text-3xl">Ascolta</h1>
+        <p className="text-sm text-muted">Senti la frase, poi ripetila. Livello {settings.level}.</p>
+      </div>
+      <Panel>
+        <p className="text-xs font-semibold tracking-wide text-muted uppercase">In italiano</p>
+        <h2 className="mt-2 text-2xl">{item.it}</h2>
+        <QuietButton className="mt-4" onClick={() => speakEnglish(item.en, settings.speechRate)}>
+          <Volume2 className="size-4" aria-hidden="true" />
+          Ascolta in inglese
+        </QuietButton>
+        <p className="mt-3 text-sm text-muted">La frase scritta compare dopo il confronto.</p>
+      </Panel>
+      <label className="flex flex-col gap-2">
+        <span className="text-sm font-semibold">Quello che hai detto</span>
+        <textarea
+          value={heard}
+          onChange={(event) => setHeard(event.target.value)}
+          rows={3}
+          className="rounded-2xl border border-rule bg-card px-3 py-3"
+          placeholder="Scrivi o detta in inglese"
+        />
+      </label>
+      <div className="grid grid-cols-2 gap-2">
+        <QuietButton onClick={listen} disabled={listening}>
+          <Mic className="size-4" aria-hidden="true" />
+          {listening ? "Ti ascolto…" : "Microfono"}
+        </QuietButton>
+        <QuietButton onClick={check}>Confronta</QuietButton>
+      </div>
+      {micNote ? <p className="text-sm text-muted">{micNote}</p> : null}
+      {score != null ? (
+        <Panel>
+          <p className="text-xs font-semibold tracking-wide text-muted uppercase">Vicino al modello</p>
+          <p className="font-display text-3xl tabular-nums">{score}</p>
+          <p className="mt-2">{item.en}</p>
+          <p className="mt-1 text-sm text-muted">Non è un voto di pronuncia: conta le parole che combaciano.</p>
+        </Panel>
+      ) : null}
+      <PrimaryButton onClick={() => void evaluate()} disabled={busy}>
+        {busy ? "Valuto…" : "Chiedi al tutor"}
+      </PrimaryButton>
+      {tutorError ? <p className="text-sm text-pen">{tutorError}</p> : null}
+      {tutor ? (
+        <Panel>
+          {tutor.praise ? <p>{tutor.praise}</p> : null}
+          {tutor.corrected ? <p className="mt-2">{tutor.corrected}</p> : null}
+          {tutor.errors.map((error) => (
+            <p key={`${error.original}-${error.rule}`} className="mt-2 text-sm text-muted">
+              {error.original} → {error.correction}. {error.rule}
+            </p>
+          ))}
+        </Panel>
+      ) : null}
+      <QuietButton onClick={next}>Frase successiva</QuietButton>
+    </div>
+  );
+}

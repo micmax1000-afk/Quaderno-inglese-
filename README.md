@@ -1,0 +1,25 @@
+# Quaderno
+
+Quaderno d'inglese per chi studia da A1 a B2. Ripasso delle parole, temi di scrittura, ascolto e dialoghi. Parole, testi e statistiche restano sul dispositivo (IndexedDB). Si possono esportare in JSON o in un file per Anki.
+
+Il tutor, se attivo, corregge dal server. La chiave non arriva nel browser. Senza chiave restano il voto e i suggerimenti calcolati in locale.
+
+## Avvio
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+L'app è su `http://127.0.0.1:8080`.
+
+Per il tutor aggiungi `XAI_API_KEY` nel file `.env`.
+
+## Cosa c'è
+
+- **Oggi**: streak, minuti, parole in scadenza, tema e testi recenti
+- **Parole**: ripasso a ripetizione dilazionata
+- **Scrivi**: voto sul dispositivo, poi correzione del tutor
+- **Ascolta**: la frase modello compare solo dopo il confronto
+- **Dialoghi**: scene con risposte pronte, oppure testo libero se il tutor è attivo

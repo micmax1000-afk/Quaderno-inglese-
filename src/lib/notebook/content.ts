@@ -1,0 +1,308 @@
+import type { Level } from "./types";
+
+export type SeedWord = {
+  en: string;
+  it: string;
+  example: string;
+  level: Level;
+};
+
+export type WritePrompt = {
+  id: string;
+  level: Level;
+  title: string;
+  promptIt: string;
+  tips: string[];
+  keywords: string[];
+  example: string;
+};
+
+export type ListenItem = {
+  id: string;
+  level: Level;
+  it: string;
+  en: string;
+};
+
+export type DialogueChoice = { label: string; en: string };
+
+export type DialogueBeat = {
+  tutor: string;
+  tutorIt: string;
+  choices: DialogueChoice[];
+};
+
+export type DialoguePack = {
+  id: string;
+  title: string;
+  beats: DialogueBeat[];
+};
+
+export const SEED_WORDS: SeedWord[] = [
+  { level: "A1", en: "hello", it: "ciao", example: "Hello, my name is Luca." },
+  { level: "A1", en: "please", it: "per favore", example: "A coffee, please." },
+  { level: "A1", en: "thank you", it: "grazie", example: "Thank you for your help." },
+  { level: "A1", en: "water", it: "acqua", example: "Can I have some water?" },
+  { level: "A1", en: "bread", it: "pane", example: "I eat bread in the morning." },
+  { level: "A1", en: "house", it: "casa", example: "Our house is near the station." },
+  { level: "A1", en: "friend", it: "amico", example: "She is my best friend." },
+  { level: "A1", en: "family", it: "famiglia", example: "My family lives in Bari." },
+  { level: "A1", en: "today", it: "oggi", example: "Today is Monday." },
+  { level: "A1", en: "tomorrow", it: "domani", example: "I work tomorrow." },
+  { level: "A1", en: "morning", it: "mattina", example: "I study in the morning." },
+  { level: "A1", en: "school", it: "scuola", example: "The school is closed today." },
+
+  { level: "A2", en: "usually", it: "di solito", example: "I usually take the bus." },
+  { level: "A2", en: "sometimes", it: "a volte", example: "Sometimes we cook together." },
+  { level: "A2", en: "ticket", it: "biglietto", example: "I need a ticket to Florence." },
+  { level: "A2", en: "reservation", it: "prenotazione", example: "I have a reservation for two." },
+  { level: "A2", en: "weather", it: "tempo (meteo)", example: "The weather is cold today." },
+  { level: "A2", en: "journey", it: "viaggio", example: "The journey takes two hours." },
+  { level: "A2", en: "enough", it: "abbastanza", example: "This bag is big enough." },
+  { level: "A2", en: "early", it: "presto", example: "I arrived early." },
+  { level: "A2", en: "late", it: "in ritardo", example: "Sorry, I am late." },
+  { level: "A2", en: "borrow", it: "prendere in prestito", example: "Can I borrow your pen?" },
+  { level: "A2", en: "neighbour", it: "vicino di casa", example: "My neighbour is very kind." },
+  { level: "A2", en: "recipe", it: "ricetta", example: "This recipe is easy." },
+
+  { level: "B1", en: "although", it: "sebbene", example: "Although it rained, we went out." },
+  { level: "B1", en: "instead", it: "invece", example: "Let's walk instead of driving." },
+  { level: "B1", en: "appointment", it: "appuntamento", example: "I have an appointment at four." },
+  { level: "B1", en: "delay", it: "ritardo", example: "There is a delay on the train." },
+  { level: "B1", en: "suggest", it: "suggerire", example: "I suggest we leave earlier." },
+  { level: "B1", en: "experience", it: "esperienza", example: "It was a useful experience." },
+  { level: "B1", en: "improve", it: "migliorare", example: "I want to improve my writing." },
+  { level: "B1", en: "convenient", it: "comodo", example: "The metro is more convenient." },
+  { level: "B1", en: "apology", it: "scusa (formale)", example: "Please accept my apology." },
+  { level: "B1", en: "opinion", it: "opinione", example: "In my opinion, the film is too long." },
+  { level: "B1", en: "manage", it: "riuscire", example: "I managed to finish on time." },
+  { level: "B1", en: "neighbourhood", it: "quartiere", example: "The neighbourhood is quiet." },
+
+  { level: "B2", en: "nevertheless", it: "tuttavia", example: "It was risky. Nevertheless, she tried." },
+  { level: "B2", en: "drawback", it: "svantaggio", example: "The main drawback is the cost." },
+  { level: "B2", en: "worthwhile", it: "che vale la pena", example: "The course was worthwhile." },
+  { level: "B2", en: "reluctant", it: "riluttante", example: "He was reluctant to ask for help." },
+  { level: "B2", en: "overlook", it: "trascurare", example: "Don't overlook the small details." },
+  { level: "B2", en: "trade-off", it: "compromesso", example: "Remote work is a trade-off." },
+  { level: "B2", en: "compelling", it: "convincente", example: "She made a compelling argument." },
+  { level: "B2", en: "assumption", it: "supposizione", example: "That assumption is not quite right." },
+  { level: "B2", en: "nuance", it: "sfumatura", example: "The word has a slight nuance." },
+  { level: "B2", en: "undermine", it: "indebolire", example: "Rumours can undermine trust." },
+  { level: "B2", en: "outcome", it: "esito", example: "The outcome was better than expected." },
+  { level: "B2", en: "feasible", it: "fattibile", example: "The plan is feasible this month." },
+];
+
+export const WRITE_PROMPTS: WritePrompt[] = [
+  {
+    id: "a1-hello",
+    level: "A1",
+    title: "Presentati",
+    promptIt: "Scrivi 3 frasi: come ti chiami, di dove sei e una cosa che ti piace.",
+    tips: ["I am…", "I am from…", "I like…"],
+    keywords: ["i am", "from", "like"],
+    example: "I am Giulia. I am from Naples. I like the sea and good coffee.",
+  },
+  {
+    id: "a1-breakfast",
+    level: "A1",
+    title: "La colazione",
+    promptIt: "Descrivi la tua colazione di oggi. Cosa mangi e bevi?",
+    tips: ["For breakfast I…", "I have…", "I drink…"],
+    keywords: ["breakfast", "eat", "drink"],
+    example: "For breakfast I eat bread and fruit. I drink coffee with milk.",
+  },
+  {
+    id: "a1-family",
+    level: "A1",
+    title: "La famiglia",
+    promptIt: "Presenta due persone della tua famiglia. Chi sono e cosa fanno?",
+    tips: ["This is my…", "He is / She is…", "They live…"],
+    keywords: ["my", "is", "live"],
+    example: "This is my sister. She is a teacher. My father lives in Rome.",
+  },
+  {
+    id: "a2-weekend",
+    level: "A2",
+    title: "Il weekend",
+    promptIt: "Racconta il weekend scorso: dove sei andato e con chi.",
+    tips: ["Last weekend I…", "I went to…", "It was…"],
+    keywords: ["last", "went", "was"],
+    example: "Last weekend I went to the market with a friend. It was busy but fun.",
+  },
+  {
+    id: "a2-hotel",
+    level: "A2",
+    title: "In albergo",
+    promptIt: "Scrivi un messaggio alla reception: hai una prenotazione e chiedi una camera tranquilla.",
+    tips: ["I have a reservation…", "Could I…?", "under the name…"],
+    keywords: ["reservation", "room", "could"],
+    example: "Hello, I have a reservation under the name Rossi. Could I have a quiet room, please?",
+  },
+  {
+    id: "a2-weather",
+    level: "A2",
+    title: "Che tempo fa",
+    promptIt: "Descrivi il tempo oggi e cosa metti per uscire.",
+    tips: ["It is…", "I am wearing…", "because…"],
+    keywords: ["weather", "wearing", "because"],
+    example: "The weather is cold and windy. I am wearing a coat because I walk to work.",
+  },
+  {
+    id: "b1-city",
+    level: "B1",
+    title: "La tua città",
+    promptIt: "Dai un'opinione sulla tua città: un vantaggio e un problema.",
+    tips: ["In my opinion…", "The best thing…", "However…"],
+    keywords: ["opinion", "however", "because"],
+    example:
+      "In my opinion my city is lively. The best thing is the food. However, the traffic is a real problem because the buses are often late.",
+  },
+  {
+    id: "b1-sorry",
+    level: "B1",
+    title: "Una scusa",
+    promptIt: "Scrivi una mail breve: sei in ritardo a un appuntamento e proponi un altro orario.",
+    tips: ["I am sorry…", "I was delayed…", "Would … be possible?"],
+    keywords: ["sorry", "delayed", "would"],
+    example:
+      "I am sorry I missed our appointment. The train was delayed. Would 4:30 be possible instead?",
+  },
+  {
+    id: "b2-remote",
+    level: "B2",
+    title: "Lavoro da remoto",
+    promptIt: "Argomenta: un vantaggio e un limite del lavoro da casa, poi la tua conclusione.",
+    tips: ["On the one hand…", "The drawback is…", "Overall…"],
+    keywords: ["drawback", "although", "overall"],
+    example:
+      "On the one hand remote work saves the commute. The drawback is that it is harder to switch off. Although I like the quiet, overall I prefer two days in the office.",
+  },
+  {
+    id: "b2-film",
+    level: "B2",
+    title: "Una recensione",
+    promptIt: "Recensisci un film o una serie senza spoiler: tono, punto forte, e a chi lo consiglieresti.",
+    tips: ["What stands out…", "It is worth…", "I would recommend it to…"],
+    keywords: ["although", "worth", "recommend"],
+    example:
+      "What stands out is the pacing. Although the ending is abrupt, it is worth seeing. I would recommend it to anyone who likes quiet dramas.",
+  },
+];
+
+export const LISTEN_ITEMS: ListenItem[] = [
+  { id: "l1", level: "A1", it: "Mi chiamo Anna e vivo a Torino.", en: "My name is Anna and I live in Turin." },
+  { id: "l2", level: "A1", it: "Vorrei un tè, per favore.", en: "I would like a tea, please." },
+  { id: "l3", level: "A1", it: "Oggi non lavoro.", en: "I do not work today." },
+  { id: "l4", level: "A1", it: "Dov'è la stazione?", en: "Where is the station?" },
+  { id: "l5", level: "A2", it: "Di solito prendo l'autobus alle otto.", en: "I usually take the bus at eight." },
+  { id: "l6", level: "A2", it: "Ho una prenotazione a nome Bianchi.", en: "I have a reservation under the name Bianchi." },
+  { id: "l7", level: "A2", it: "Scusa, sono in ritardo.", en: "Sorry, I am late." },
+  { id: "l8", level: "A2", it: "Puoi ripetere, per favore?", en: "Could you repeat that, please?" },
+  { id: "l9", level: "B1", it: "Secondo me è meglio partire prima.", en: "In my opinion it is better to leave earlier." },
+  { id: "l10", level: "B1", it: "Il treno è in ritardo di venti minuti.", en: "The train is delayed by twenty minutes." },
+  { id: "l11", level: "B1", it: "Sono riuscito a finire il testo.", en: "I managed to finish the text." },
+  { id: "l12", level: "B2", it: "Il vantaggio principale è il tempo libero.", en: "The main advantage is the free time." },
+  { id: "l13", level: "B2", it: "Nonostante il costo, ne è valsa la pena.", en: "Despite the cost, it was worthwhile." },
+  { id: "l14", level: "B2", it: "Non darei per scontata quella conclusione.", en: "I would not take that conclusion for granted." },
+];
+
+export const DIALOGUES: DialoguePack[] = [
+  {
+    id: "travel",
+    title: "Viaggio",
+    beats: [
+      {
+        tutor: "Hi. Where are you going today?",
+        tutorIt: "Dove vai oggi?",
+        choices: [
+          { label: "A Roma, in treno", en: "I am going to Rome by train." },
+          { label: "Solo a fare una passeggiata", en: "I am just going for a walk." },
+        ],
+      },
+      {
+        tutor: "Do you have a ticket already?",
+        tutorIt: "Hai già il biglietto?",
+        choices: [
+          { label: "Sì, sul telefono", en: "Yes, it is on my phone." },
+          { label: "Non ancora", en: "Not yet. I need to buy one." },
+        ],
+      },
+      {
+        tutor: "What time do you need to leave?",
+        tutorIt: "A che ora devi partire?",
+        choices: [
+          { label: "Prima delle sei", en: "I need to leave before six." },
+          { label: "Non ho fretta", en: "I am not in a hurry." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "food",
+    title: "Al bar",
+    beats: [
+      {
+        tutor: "What can I get you?",
+        tutorIt: "Cosa ti porto?",
+        choices: [
+          { label: "Un cappuccino", en: "A cappuccino, please." },
+          { label: "Solo acqua", en: "Just some water, please." },
+        ],
+      },
+      {
+        tutor: "Anything to eat?",
+        tutorIt: "Qualcosa da mangiare?",
+        choices: [
+          { label: "Un cornetto", en: "A croissant, please." },
+          { label: "No, grazie", en: "No, thank you. That is all." },
+        ],
+      },
+      {
+        tutor: "Here or to take away?",
+        tutorIt: "Qui o da portare via?",
+        choices: [
+          { label: "Al tavolo", en: "I will have it here." },
+          { label: "Da asporto", en: "To take away, please." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "work",
+    title: "Lavoro",
+    beats: [
+      {
+        tutor: "How is your week going?",
+        tutorIt: "Come va la settimana?",
+        choices: [
+          { label: "Impegnativa", en: "It is a busy week." },
+          { label: "Abbastanza tranquilla", en: "It is fairly quiet so far." },
+        ],
+      },
+      {
+        tutor: "Did you finish the report?",
+        tutorIt: "Hai finito la relazione?",
+        choices: [
+          { label: "Quasi", en: "Almost. I need another hour." },
+          { label: "Sì, ieri", en: "Yes, I sent it yesterday." },
+        ],
+      },
+      {
+        tutor: "Shall we meet tomorrow morning?",
+        tutorIt: "Ci vediamo domani mattina?",
+        choices: [
+          { label: "Alle nove va bene", en: "Nine o'clock works for me." },
+          { label: "Meglio il pomeriggio", en: "The afternoon would be better." },
+        ],
+      },
+    ],
+  },
+];
+
+export function promptsFor(level: Level) {
+  return WRITE_PROMPTS.filter((p) => p.level === level);
+}
+
+export function listenFor(level: Level) {
+  return LISTEN_ITEMS.filter((item) => item.level === level);
+}

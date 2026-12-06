@@ -1,0 +1,164 @@
+import { useMemo, useState } from "react";
+import { Plus, Volume2 } from "lucide-react";
+import { LEVELS, type Grade, type Level } from "@/lib/notebook/types";
+import { speakEnglish } from "@/lib/notebook/speech";
+import { dueCards } from "@/lib/notebook/srs";
+import { useNotebook } from "@/lib/notebook/store";
+import { Chip, Panel, PrimaryButton, QuietButton } from "./ui";
+
+const GRADES: { id: Grade; label: string }[] = [
+  { id: "again", label: "Ancora" },
+  { id: "hard", label: "Difficile" },
+  { id: "good", label: "Bene" },
+  { id: "easy", label: "Facile" },
+];
+
+export function WordsScreen() {
+  const cards = useNotebook((s) => s.cards);
+  const settings = useNotebook((s) => s.settings);
+  const sessionReviews = useNotebook((s) => s.sessionReviews);
+  const review = useNotebook((s) => s.review);
+  const addCard = useNotebook((s) => s.addCard);
+  const [show, setShow] = useState(false);
+  const [keepGoing, setKeepGoing] = useState(false);
+  const [browse, setBrowse] = useState(false);
+  const [filter, setFilter] = useState<Level | "all">("all");
+  const [en, setEn] = useState("");
+  const [it, setIt] = useState("");
+  const [note, setNote] = useState("");
+
+  const due = useMemo(() => dueCards(cards), [cards]);
+  const card = due[0];
+  const capped = sessionReviews >= 8 && due.length > 0 && !keepGoing;
+
+  function grade(value: Grade) {
+    if (!card) return;
+    review(card.id, value);
+    setShow(false);
+  }
+
+  function saveWord() {
+    const ok = addCard({ en, it, level: settings.level });
+    setNote(ok ? "Aggiunta al ripasso di oggi." : "Serve inglese e italiano, e non deve esserci già.");
+    if (ok) {
+      setEn("");
+      setIt("");
+    }
+  }
+
+  const list = cards.filter((item) => filter === "all" || item.level === filter);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl">Parole</h1>
+          <p className="text-sm text-muted">{due.length} in scadenza</p>
+        </div>
+        <QuietButton className="w-auto" onClick={() => setBrowse((v) => !v)}>
+          {browse ? "Ripassa" : "Mazzo"}
+        </QuietButton>
+      </div>
+
+      {browse ? (
+        <>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            <Chip active={filter === "all"} onClick={() => setFilter("all")}>
+              Tutte
+            </Chip>
+            {LEVELS.map((level) => (
+              <Chip key={level} active={filter === level} onClick={() => setFilter(level)}>
+                {level}
+              </Chip>
+            ))}
+          </div>
+          <ul className="flex flex-col gap-2">
+            {list.map((item) => (
+              <li key={item.id} className="rounded-2xl border border-rule bg-card px-4 py-3">
+                <p className="font-semibold">{item.en}</p>
+                <p className="text-sm text-muted">{item.it}</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : capped ? (
+        <Panel>
+          <h2 className="text-2xl">Otto parole bastano</h2>
+          <p className="mt-2 text-muted">
+            Il ripasso breve si ricorda meglio di una pila lunga. Puoi fermarti o continuare.
+          </p>
+          <PrimaryButton className="mt-4" onClick={() => setKeepGoing(true)}>
+            Continuo
+          </PrimaryButton>
+        </Panel>
+      ) : card ? (
+        <Panel className="min-h-64">
+          <p className="text-xs font-semibold tracking-wide text-muted uppercase">{card.level}</p>
+          <div className="mt-3 flex items-start justify-between gap-3">
+            <h2 className="font-display text-4xl">{card.en}</h2>
+            <button
+              type="button"
+              aria-label="Ascolta la parola"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-rule"
+              onClick={() => speakEnglish(card.en, settings.speechRate)}
+            >
+              <Volume2 className="size-5" aria-hidden="true" />
+            </button>
+          </div>
+          {show ? (
+            <div className="mt-4 border-t border-rule pt-4">
+              <p className="text-lg">{card.it}</p>
+              {card.example ? <p className="mt-2 text-muted italic">{card.example}</p> : null}
+            </div>
+          ) : (
+            <QuietButton className="mt-6" onClick={() => setShow(true)}>
+              Mostra il significato
+            </QuietButton>
+          )}
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            {GRADES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => grade(item.id)}
+                className="h-11 rounded-full border border-rule bg-paper text-sm font-semibold"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </Panel>
+      ) : (
+        <Panel>
+          <h2 className="text-2xl">Niente in scadenza</h2>
+          <p className="mt-2 text-muted">Aggiungi una parola che vuoi rivedere, oppure torna più tardi.</p>
+        </Panel>
+      )}
+
+      <Panel>
+        <h2 className="text-xl">Nuova parola</h2>
+        <div className="mt-3 flex flex-col gap-2">
+          <input
+            value={en}
+            onChange={(event) => setEn(event.target.value)}
+            placeholder="Inglese"
+            aria-label="Parola in inglese"
+            className="h-11 rounded-xl border border-rule bg-paper px-3"
+          />
+          <input
+            value={it}
+            onChange={(event) => setIt(event.target.value)}
+            placeholder="Italiano"
+            aria-label="Traduzione in italiano"
+            className="h-11 rounded-xl border border-rule bg-paper px-3"
+          />
+          <QuietButton onClick={saveWord}>
+            <Plus className="size-4" aria-hidden="true" />
+            Metti in ripasso
+          </QuietButton>
+          {note ? <p className="text-sm text-muted">{note}</p> : null}
+        </div>
+      </Panel>
+    </div>
+  );
+}

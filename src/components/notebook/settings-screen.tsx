@@ -1,0 +1,175 @@
+import { useRef, useState } from "react";
+import { LEVELS, type Level } from "@/lib/notebook/types";
+import { useNotebook } from "@/lib/notebook/store";
+import { Chip, Panel, QuietButton } from "./ui";
+
+export function SettingsScreen() {
+  const settings = useNotebook((s) => s.settings);
+  const stats = useNotebook((s) => s.stats);
+  const cards = useNotebook((s) => s.cards);
+  const writings = useNotebook((s) => s.writings);
+  const patchSettings = useNotebook((s) => s.patchSettings);
+  const replaceAll = useNotebook((s) => s.replaceAll);
+  const reset = useNotebook((s) => s.reset);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [message, setMessage] = useState("");
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  function download(filename: string, contents: string, type: string) {
+    const blob = new Blob([contents], { type });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportJson() {
+    const payload = {
+      schema: 1,
+      settings,
+      cards,
+      stats,
+      writings,
+      exportedAt: new Date().toISOString(),
+    };
+    download("quaderno.json", JSON.stringify(payload, null, 2), "application/json");
+    setMessage("File pronto. Tienilo: è l'unica copia fuori da questo dispositivo.");
+  }
+
+  function exportAnki() {
+    const rows = ["English\tItalian\tExample"];
+    for (const card of cards) rows.push(`${card.en}\t${card.it}\t${card.example}`);
+    download("quaderno-anki.txt", rows.join("\n"), "text/plain");
+    setMessage("Testo separato da tabulazioni, da importare in Anki.");
+  }
+
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    try {
+      const raw = JSON.parse(await file.text()) as unknown;
+      const error = replaceAll(raw);
+      setMessage(error ?? "Quaderno importato.");
+    } catch {
+      setMessage("Questo file non è un JSON del quaderno.");
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <h1 className="font-display text-3xl">Impostazioni</h1>
+        <p className="text-sm text-muted">
+          {cards.length} parole · {writings.length} testi · {stats.reviews} ripassi
+        </p>
+      </div>
+
+      <Panel>
+        <h2 className="text-xl">Livello</h2>
+        <div className="mt-3 flex gap-2">
+          {LEVELS.map((level) => (
+            <Chip
+              key={level}
+              active={settings.level === level}
+              onClick={() => patchSettings({ level: level as Level })}
+            >
+              {level}
+            </Chip>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel className="flex flex-col gap-3">
+        <h2 className="text-xl">Tutor</h2>
+        <p className="text-sm text-muted">
+          Quando chiedi una correzione o una chat, partono solo il testo dell'esercizio, il livello e le
+          ultime battute. Parole, voti e statistiche non escono da qui. Non c'è una chiave da incollare.
+        </p>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={settings.aiEnabled}
+          onClick={() => patchSettings({ aiEnabled: !settings.aiEnabled })}
+          className="flex h-12 items-center justify-between rounded-full border border-rule px-4"
+        >
+          <span className="font-semibold">{settings.aiEnabled ? "Tutor acceso" : "Tutor spento"}</span>
+          <span className={settings.aiEnabled ? "text-pen" : "text-muted"}>
+            {settings.aiEnabled ? "Sì" : "No"}
+          </span>
+        </button>
+        <label className="flex flex-col gap-2 text-sm">
+          <span className="font-semibold">Velocità della voce · {settings.speechRate.toFixed(2)}</span>
+          <input
+            type="range"
+            min={0.75}
+            max={1.15}
+            step={0.01}
+            value={settings.speechRate}
+            aria-label="Velocità della voce"
+            onChange={(event) => patchSettings({ speechRate: Number(event.target.value) })}
+          />
+        </label>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={settings.autoSpeak}
+          onClick={() => patchSettings({ autoSpeak: !settings.autoSpeak })}
+          className="flex h-12 items-center justify-between rounded-full border border-rule px-4"
+        >
+          <span className="font-semibold">Lettura automatica</span>
+          <span>{settings.autoSpeak ? "Sì" : "No"}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => patchSettings({ theme: settings.theme === "night" ? "paper" : "night" })}
+          className="flex h-12 items-center justify-between rounded-full border border-rule px-4"
+        >
+          <span className="font-semibold">Aspetto</span>
+          <span>{settings.theme === "night" ? "Notte" : "Carta"}</span>
+        </button>
+      </Panel>
+
+      <Panel className="flex flex-col gap-2">
+        <h2 className="text-xl">Copia di sicurezza</h2>
+        <p className="text-sm text-muted">
+          Il quaderno vive in questo browser. Se cambi telefono, esporta prima il file e importalo di là.
+        </p>
+        <QuietButton onClick={exportJson}>Esporta JSON</QuietButton>
+        <QuietButton onClick={exportAnki}>Esporta per Anki</QuietButton>
+        <QuietButton onClick={() => fileRef.current?.click()}>Importa JSON</QuietButton>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          className="sr-only"
+          onChange={(event) => void onFile(event.target.files?.[0])}
+        />
+        {message ? <p className="text-sm">{message}</p> : null}
+      </Panel>
+
+      <Panel>
+        <h2 className="text-xl">Svuota il quaderno</h2>
+        <p className="mt-1 text-sm text-muted">Torna alle parole di partenza e cancella testi e statistiche.</p>
+        {confirmReset ? (
+          <div className="mt-3 flex gap-2">
+            <QuietButton
+              onClick={() => {
+                reset();
+                setConfirmReset(false);
+                setMessage("Quaderno azzerato.");
+              }}
+            >
+              Conferma
+            </QuietButton>
+            <QuietButton onClick={() => setConfirmReset(false)}>Annulla</QuietButton>
+          </div>
+        ) : (
+          <QuietButton className="mt-3" onClick={() => setConfirmReset(true)}>
+            Azzera
+          </QuietButton>
+        )}
+      </Panel>
+    </div>
+  );
+}
