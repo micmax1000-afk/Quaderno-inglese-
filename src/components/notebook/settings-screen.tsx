@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LEVELS, type Level } from "@/lib/notebook/types";
+import { readApiKey, writeApiKey } from "@/lib/notebook/api-key";
 import { useNotebook } from "@/lib/notebook/store";
 import { Chip, Panel, QuietButton } from "./ui";
 
@@ -14,6 +15,13 @@ export function SettingsScreen() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
+  const [apiDraft, setApiDraft] = useState("");
+  const [apiSaved, setApiSaved] = useState(false);
+  const [apiNote, setApiNote] = useState("");
+
+  useEffect(() => {
+    setApiSaved(Boolean(readApiKey()));
+  }, []);
 
   function download(filename: string, contents: string, type: string) {
     const blob = new Blob([contents], { type });
@@ -83,9 +91,49 @@ export function SettingsScreen() {
       <Panel className="flex flex-col gap-3">
         <h2 className="text-xl">Tutor</h2>
         <p className="text-sm text-muted">
-          Quando chiedi una correzione o una chat, partono solo il testo dell'esercizio, il livello e le
-          ultime battute. Parole, voti e statistiche non escono da qui. Non c'è una chiave da incollare.
+          La chiave di xAI serve al tutor nell'app sul telefono. Si crea su console.x.ai, resta solo su
+          questo dispositivo e non entra nel file esportato.
         </p>
+        <label className="flex flex-col gap-2 text-sm">
+          <span className="font-semibold">{apiSaved ? "Sostituisci la chiave" : "Chiave API"}</span>
+          <input
+            type="password"
+            autoComplete="off"
+            value={apiDraft}
+            placeholder={apiSaved ? "Chiave già salvata" : "xai-…"}
+            onChange={(event) => setApiDraft(event.target.value)}
+            className="h-12 rounded-2xl border border-rule bg-paper px-3"
+          />
+        </label>
+        <div className="flex gap-2">
+          <QuietButton
+            onClick={() => {
+              if (!apiDraft.trim()) {
+                setApiNote(apiSaved ? "La chiave già salvata resta attiva." : "Incolla prima la chiave.");
+                return;
+              }
+              writeApiKey(apiDraft);
+              setApiDraft("");
+              setApiSaved(true);
+              setApiNote("Chiave salvata su questo dispositivo.");
+            }}
+          >
+            Salva chiave
+          </QuietButton>
+          {apiSaved ? (
+            <QuietButton
+              onClick={() => {
+                writeApiKey("");
+                setApiDraft("");
+                setApiSaved(false);
+                setApiNote("Chiave rimossa da questo dispositivo.");
+              }}
+            >
+              Rimuovi
+            </QuietButton>
+          ) : null}
+        </div>
+        {apiNote ? <p className="text-sm">{apiNote}</p> : null}
         <button
           type="button"
           role="switch"

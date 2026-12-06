@@ -20,6 +20,8 @@ Per il tutor aggiungi `XAI_API_KEY` nel file `.env`.
 
 Ogni push su `main` lancia GitHub Actions e produce un APK di prova. Lo scarichi dalla scheda Actions, nell'artefatto **Quaderno**. Non è firmato per il Play Store.
 
+Nell'app, la chiave del tutor si incolla in Impostazioni. Si crea su [console.x.ai](https://console.x.ai/) e non viene inclusa nel repository.
+
 
 - **Oggi**: streak, minuti, parole in scadenza, tema e testi recenti
 - **Parole**: ripasso a ripetizione dilazionata

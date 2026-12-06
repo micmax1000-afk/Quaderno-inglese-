@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, Headphones, Library, MessageCircle, PenLine, Settings } from "lucide-react";
 import { useNotebook } from "@/lib/notebook/store";
 import type { Screen } from "@/lib/notebook/types";
@@ -24,6 +24,7 @@ export function AppShell() {
   const hydrate = useNotebook((s) => s.hydrate);
   const addMinutes = useNotebook((s) => s.addMinutes);
   const streak = useNotebook((s) => s.stats.streak);
+  const [keyboard, setKeyboard] = useState(false);
 
   useEffect(() => {
     void hydrate();
@@ -60,11 +61,26 @@ export function AppShell() {
     };
   }, [screen, addMinutes]);
 
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const sync = () => {
+      const covered = window.innerHeight - viewport.height - viewport.offsetTop;
+      setKeyboard(covered > 80);
+    };
+    viewport.addEventListener("resize", sync);
+    viewport.addEventListener("scroll", sync);
+    return () => {
+      viewport.removeEventListener("resize", sync);
+      viewport.removeEventListener("scroll", sync);
+    };
+  }, []);
+
   return (
-    <div data-theme={theme} className="min-h-dvh bg-paper text-ink">
-      <div className="relative mx-auto flex min-h-dvh max-w-lg flex-col border-x border-rule bg-paper">
+    <div data-theme={theme} className="min-h-dvh w-full bg-paper text-ink">
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-lg flex-col bg-paper">
         <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-pen opacity-70" aria-hidden="true" />
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-rule bg-paper px-5 py-3">
+        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-rule bg-paper px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
           <div>
             <p className="font-display text-2xl leading-none">Quaderno</p>
             <p className="text-xs text-muted">
@@ -81,7 +97,7 @@ export function AppShell() {
             <Settings className="size-5" aria-hidden="true" />
           </button>
         </header>
-        <main className="flex-1 px-5 pt-5 pb-32">
+        <main className={keyboard ? "flex-1 px-5 pt-5 pb-6" : "flex-1 px-5 pt-5 pb-32"}>
           {screen === "home" ? <HomeScreen /> : null}
           {screen === "words" ? <WordsScreen /> : null}
           {screen === "write" ? <WriteScreen /> : null}
@@ -89,7 +105,11 @@ export function AppShell() {
           {screen === "talk" ? <TalkScreen /> : null}
           {screen === "settings" ? <SettingsScreen /> : null}
         </main>
-        <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-rule bg-card" aria-label="Sezioni">
+        <nav
+          className="fixed inset-x-0 bottom-0 z-10 border-t border-rule bg-card pb-[env(safe-area-inset-bottom)]"
+          aria-label="Sezioni"
+          hidden={keyboard}
+        >
           <div className="mx-auto grid max-w-lg grid-cols-5">
             {NAV.map((item) => {
               const Icon = item.icon;
@@ -102,8 +122,8 @@ export function AppShell() {
                   aria-current={active ? "page" : undefined}
                   className={
                     active
-                      ? "flex h-16 flex-col items-center justify-center gap-1 text-xs font-semibold text-pen"
-                      : "flex h-16 flex-col items-center justify-center gap-1 text-xs font-semibold text-muted"
+                      ? "flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[11px] leading-none font-semibold text-pen"
+                      : "flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[11px] leading-none font-semibold text-muted"
                   }
                 >
                   <Icon className="size-5" aria-hidden="true" />

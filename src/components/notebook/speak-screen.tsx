@@ -4,7 +4,7 @@ import { listenFor } from "@/lib/notebook/content";
 import { similarity } from "@/lib/notebook/score";
 import { speakEnglish, startDictation } from "@/lib/notebook/speech";
 import { useNotebook } from "@/lib/notebook/store";
-import { askTutor } from "@/lib/notebook/tutor";
+import { ask } from "@/lib/notebook/ask";
 import type { TutorResult } from "@/lib/notebook/types";
 import { Panel, PrimaryButton, QuietButton } from "./ui";
 
@@ -69,15 +69,13 @@ export function SpeakScreen() {
     setBusy(true);
     setTutorError("");
     try {
-      const result = await askTutor({
-        data: {
-          task: "repeat",
-          level: settings.level,
-          text: heard.trim(),
-          context: `Target sentence: ${item.en}. Italian cue: ${item.it}`,
-          example: item.en,
-          history: [],
-        },
+      const result = await ask({
+        task: "repeat",
+        level: settings.level,
+        text: heard.trim(),
+        context: `Target sentence: ${item.en}. Italian cue: ${item.it}`,
+        example: item.en,
+        history: [],
       });
       if (result.ok) setTutor(result);
       else setTutorError(result.error);

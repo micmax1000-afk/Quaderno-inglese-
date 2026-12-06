@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { promptsFor } from "@/lib/notebook/content";
 import { offlineWrite } from "@/lib/notebook/score";
 import { useNotebook } from "@/lib/notebook/store";
-import { askTutor } from "@/lib/notebook/tutor";
+import { ask } from "@/lib/notebook/ask";
 import type { Level, TutorResult } from "@/lib/notebook/types";
 import { LEVELS } from "@/lib/notebook/types";
 import { Chip, Panel, PrimaryButton, QuietButton } from "./ui";
@@ -52,15 +52,13 @@ export function WriteScreen() {
     if (!settings.aiEnabled) return;
     setBusy(true);
     try {
-      const result = await askTutor({
-        data: {
-          task: "write",
-          level: settings.level,
-          text: body,
-          context: `${prompt.title}. ${prompt.promptIt}`,
-          example: prompt.example,
-          history: [],
-        },
+      const result = await ask({
+        task: "write",
+        level: settings.level,
+        text: body,
+        context: `${prompt.title}. ${prompt.promptIt}`,
+        example: prompt.example,
+        history: [],
       });
       if (result.ok) setTutor(result);
       else setTutorError(result.error);

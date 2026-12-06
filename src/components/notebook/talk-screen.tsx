@@ -2,7 +2,7 @@ import { useState } from "react";
 import { DIALOGUES, type DialogueChoice } from "@/lib/notebook/content";
 import { speakEnglish } from "@/lib/notebook/speech";
 import { useNotebook } from "@/lib/notebook/store";
-import { askTutor } from "@/lib/notebook/tutor";
+import { ask } from "@/lib/notebook/ask";
 import type { TutorError } from "@/lib/notebook/types";
 import { Panel, PrimaryButton, QuietButton } from "./ui";
 
@@ -88,15 +88,13 @@ export function TalkScreen() {
     });
     record("talk");
     try {
-      const result = await askTutor({
-        data: {
-          task: "chat",
-          level: settings.level,
-          text,
-          context: `Scene: ${pack.title}. Stay in this situation. One short reply.`,
-          example: "",
-          history,
-        },
+      const result = await ask({
+        task: "chat",
+        level: settings.level,
+        text,
+        context: `Scene: ${pack.title}. Stay in this situation. One short reply.`,
+        example: "",
+        history,
       });
       if (!result.ok) {
         setNote(result.error);
