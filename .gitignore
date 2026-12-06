@@ -14,3 +14,10 @@ AGENTS.md
 *.log
 .DS_Store
 .node_modules.lock
+www
+android/.gradle
+android/app/build
+android/build
+android/local.properties
+*.apk
+

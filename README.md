@@ -16,7 +16,10 @@ L'app è su `http://127.0.0.1:8080`.
 
 Per il tutor aggiungi `XAI_API_KEY` nel file `.env`.
 
-## Cosa c'è
+## APK
+
+Ogni push su `main` lancia GitHub Actions e produce un APK di prova. Lo scarichi dalla scheda Actions, nell'artefatto **Quaderno**. Non è firmato per il Play Store.
+
 
 - **Oggi**: streak, minuti, parole in scadenza, tema e testi recenti
 - **Parole**: ripasso a ripetizione dilazionata

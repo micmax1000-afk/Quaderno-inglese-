@@ -1,0 +1,45 @@
+name: APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Dipendenze
+        run: npm ci
+
+      - name: Build web
+        run: npm run build
+
+      - name: Copia il sito e sincronizza Android
+        run: |
+          rm -rf www
+          mkdir -p www
+          cp -a .vercel/output/static/. www/
+          npx cap sync android
+
+      - name: Compila l'APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Quaderno
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

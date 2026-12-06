@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Quaderno</string>
+    <string name="title_activity_main">Quaderno</string>
+    <string name="package_name">it.quaderno.app</string>
+    <string name="custom_url_scheme">it.quaderno.app</string>
+</resources>
