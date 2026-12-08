@@ -90,6 +90,32 @@ export const SEED_WORDS: SeedWord[] = [
   { level: "B2", en: "undermine", it: "indebolire", example: "Rumours can undermine trust." },
   { level: "B2", en: "outcome", it: "esito", example: "The outcome was better than expected." },
   { level: "B2", en: "feasible", it: "fattibile", example: "The plan is feasible this month." },
+
+  // Oxford essential vocabulary — A1 additions
+  { level: "A1", en: "goodbye", it: "arrivederci", example: "Goodbye, see you tomorrow." },
+  { level: "A1", en: "yes", it: "sì", example: "Yes, I would like some tea." },
+  { level: "A1", en: "no", it: "no", example: "No, thank you. I am full." },
+  { level: "A1", en: "sorry", it: "scusa", example: "Sorry, I do not understand." },
+  { level: "A1", en: "excuse me", it: "mi scusi", example: "Excuse me, where is the station?" },
+  { level: "A1", en: "name", it: "nome", example: "My name is Marco." },
+  { level: "A1", en: "book", it: "libro", example: "This is a good book." },
+  { level: "A1", en: "food", it: "cibo", example: "Italian food is delicious." },
+  { level: "A1", en: "drink", it: "bevanda", example: "Can I have a cold drink?" },
+  { level: "A1", en: "cat", it: "gatto", example: "The cat is under the table." },
+  { level: "A1", en: "dog", it: "cane", example: "My dog likes to run." },
+  { level: "A1", en: "car", it: "automobile", example: "The red car is new." },
+  { level: "A1", en: "city", it: "città", example: "Rome is a big city." },
+  { level: "A1", en: "street", it: "strada", example: "The street is quiet at night." },
+  { level: "A1", en: "shop", it: "negozio", example: "The shop opens at nine." },
+  { level: "A1", en: "teacher", it: "insegnante", example: "My teacher is very kind." },
+  { level: "A1", en: "student", it: "studente", example: "I am a student." },
+  { level: "A1", en: "day", it: "giorno", example: "Today is a beautiful day." },
+  { level: "A1", en: "night", it: "notte", example: "Good night, sleep well." },
+  { level: "A1", en: "week", it: "settimana", example: "See you next week." },
+  { level: "A1", en: "year", it: "anno", example: "This year I travel to London." },
+  { level: "A1", en: "time", it: "tempo; ora", example: "What time is it?" },
+  { level: "A1", en: "money", it: "denaro", example: "I have no money today." },
+  { level: "A1", en: "phone", it: "telefono", example: "My phone is in my bag." },
 ];
 
 export const WRITE_PROMPTS: WritePrompt[] = [
