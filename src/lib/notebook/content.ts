@@ -142,6 +142,32 @@ export const SEED_WORDS: SeedWord[] = [
   { level: "A2", en: "tired", it: "stanco", example: "I am tired after work." },
   { level: "A2", en: "hungry", it: "affamato", example: "The children are hungry." },
   { level: "A2", en: "thirsty", it: "assetato", example: "I am thirsty after running." },
+
+  // Oxford essential vocabulary — B1 additions
+  { level: "B1", en: "agree", it: "essere d'accordo", example: "I agree with you." },
+  { level: "B1", en: "decide", it: "decidere", example: "We must decide today." },
+  { level: "B1", en: "choose", it: "scegliere", example: "Please choose a colour." },
+  { level: "B1", en: "hope", it: "sperare", example: "I hope it does not rain." },
+  { level: "B1", en: "believe", it: "credere", example: "I believe it is true." },
+  { level: "B1", en: "remember", it: "ricordare", example: "I remember that day well." },
+  { level: "B1", en: "forget", it: "dimenticare", example: "Do not forget your keys." },
+  { level: "B1", en: "understand", it: "capire", example: "I understand now, thank you." },
+  { level: "B1", en: "explain", it: "spiegare", example: "Can you explain this rule?" },
+  { level: "B1", en: "describe", it: "descrivere", example: "Describe your house." },
+  { level: "B1", en: "suggest", it: "suggerire", example: "I suggest a walk." },
+  { level: "B1", en: "allow", it: "permettere", example: "They do not allow dogs here." },
+  { level: "B1", en: "avoid", it: "evitare", example: "Avoid the busy road." },
+  { level: "B1", en: "notice", it: "notare", example: "I did not notice the sign." },
+  { level: "B1", en: "environment", it: "ambiente", example: "We must protect the environment." },
+  { level: "B1", en: "healthy", it: "sano", example: "Fruit is healthy food." },
+  { level: "B1", en: "exercise", it: "esercizio fisico", example: "Daily exercise is good for you." },
+  { level: "B1", en: "diet", it: "dieta; alimentazione", example: "A balanced diet matters." },
+  { level: "B1", en: "weather", it: "tempo (meteo)", example: "The weather is sunny today." },
+  { level: "B1", en: "season", it: "stagione", example: "Autumn is my favourite season." },
+  { level: "B1", en: "journey", it: "viaggio", example: "The journey took three hours." },
+  { level: "B1", en: "ticket", it: "biglietto", example: "I have lost my ticket." },
+  { level: "B1", en: "passport", it: "passaporto", example: "Do not forget your passport." },
+  { level: "B1", en: "luggage", it: "bagaglio", example: "My luggage is very heavy." },
 ];
 
 export const WRITE_PROMPTS: WritePrompt[] = [
