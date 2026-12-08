@@ -7,6 +7,31 @@ import { useNotebook } from "@/lib/notebook/store";
 import { generateWords } from "@/lib/notebook/nvidia";
 import { Chip, Panel, PrimaryButton, QuietButton } from "./ui";
 
+type BrowseStatus = "all" | "new" | "due" | "learned";
+
+const BROWSE_STATUSES: { id: BrowseStatus; label: string }[] = [
+  { id: "all", label: "Tutte" },
+  { id: "new", label: "Nuove" },
+  { id: "due", label: "In scadenza" },
+  { id: "learned", label: "Imparate" },
+];
+
+function normalizeSearch(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9'\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function matchesQuery(item: { en: string; it: string }, query: string) {
+  if (!query) return true;
+  const haystack = `${normalizeSearch(item.en)} ${normalizeSearch(item.it)}`;
+  return query.split(" ").every((token) => haystack.includes(token));
+}
+
 const GRADES: { id: Grade; label: string }[] = [
   { id: "again", label: "Ancora" },
   { id: "hard", label: "Difficile" },
@@ -24,6 +49,8 @@ export function WordsScreen() {
   const [keepGoing, setKeepGoing] = useState(false);
   const [browse, setBrowse] = useState(false);
   const [filter, setFilter] = useState<Level | "all">("all");
+  const [status, setStatus] = useState<BrowseStatus>("all");
+  const [query, setQuery] = useState("");
   const [en, setEn] = useState("");
   const [it, setIt] = useState("");
   const [topic, setTopic] = useState("");
@@ -42,7 +69,7 @@ export function WordsScreen() {
 
   function saveWord() {
     const ok = addCard({ en, it, level: settings.level });
-    setNote(ok ? "Aggiunta al ripasso di oggi." : "Serve inglese e italiano, e non deve esserci già.");
+    setNote(ok ? "Aggiunta al ripasso di oggi." : "Questa parola è già nel mazzo. Inserisci inglese e italiano.");
     if (ok) {
       setEn("");
       setIt("");
@@ -66,7 +93,16 @@ export function WordsScreen() {
     }
   }
 
-  const list = cards.filter((item) => filter === "all" || item.level === filter);
+  const now = Date.now();
+  const normalizedQuery = normalizeSearch(query);
+  const list = cards.filter((item) => {
+    if (filter !== "all" && item.level !== filter) return false;
+    if (status === "new" && item.reps !== 0) return false;
+    if (status === "due" && item.due > now) return false;
+    if (status === "learned" && !(item.reps >= 2 && item.due > now)) return false;
+    if (!matchesQuery(item, normalizedQuery)) return false;
+    return true;
+  });
 
   return (
     <div className="flex flex-col gap-4">
@@ -82,9 +118,16 @@ export function WordsScreen() {
 
       {browse ? (
         <>
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Cerca una parola…"
+            aria-label="Cerca nel mazzo"
+            className="h-11 rounded-xl border border-rule bg-paper px-3"
+          />
           <div className="flex gap-2 overflow-x-auto pb-1">
             <Chip active={filter === "all"} onClick={() => setFilter("all")}>
-              Tutte
+              Tutti i livelli
             </Chip>
             {LEVELS.map((level) => (
               <Chip key={level} active={filter === level} onClick={() => setFilter(level)}>
@@ -92,6 +135,32 @@ export function WordsScreen() {
               </Chip>
             ))}
           </div>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {BROWSE_STATUSES.map((item) => (
+              <Chip key={item.id} active={status === item.id} onClick={() => setStatus(item.id)}>
+                {item.label}
+              </Chip>
+            ))}
+          </div>
+          <p className="text-sm text-muted">
+            {list.length} {list.length === 1 ? "parola" : "parole"}
+          </p>
+          {list.length === 0 ? (
+            <Panel>
+              <h2 className="text-xl">Nessuna parola trovata</h2>
+              <p className="mt-2 text-muted">Prova a cambiare ricerca o filtri.</p>
+              <QuietButton
+                className="mt-4 w-auto"
+                onClick={() => {
+                  setQuery("");
+                  setFilter("all");
+                  setStatus("all");
+                }}
+              >
+                Azzera filtri
+              </QuietButton>
+            </Panel>
+          ) : null}
           <ul className="flex flex-col gap-2">
             {list.map((item) => (
               <li key={item.id} className="rounded-2xl border border-rule bg-card px-4 py-3">
