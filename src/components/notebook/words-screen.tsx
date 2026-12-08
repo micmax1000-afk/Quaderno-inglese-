@@ -107,9 +107,16 @@ export function WordsScreen() {
 
       {browse ? (
         <>
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Cerca una parola…"
+            aria-label="Cerca nel mazzo"
+            className="h-11 rounded-xl border border-rule bg-paper px-3"
+          />
           <div className="flex gap-2 overflow-x-auto pb-1">
             <Chip active={filter === "all"} onClick={() => setFilter("all")}>
-              Tutte
+              Tutti i livelli
             </Chip>
             {LEVELS.map((level) => (
               <Chip key={level} active={filter === level} onClick={() => setFilter(level)}>
@@ -117,6 +124,16 @@ export function WordsScreen() {
               </Chip>
             ))}
           </div>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {BROWSE_STATUSES.map((item) => (
+              <Chip key={item.id} active={status === item.id} onClick={() => setStatus(item.id)}>
+                {item.label}
+              </Chip>
+            ))}
+          </div>
+          <p className="text-sm text-muted">
+            {list.length} {list.length === 1 ? "parola" : "parole"}
+          </p>
           <ul className="flex flex-col gap-2">
             {list.map((item) => (
               <li key={item.id} className="rounded-2xl border border-rule bg-card px-4 py-3">
