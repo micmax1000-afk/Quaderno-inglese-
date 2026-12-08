@@ -194,6 +194,20 @@ export const SEED_WORDS: SeedWord[] = [
   { level: "B2", en: "respond", it: "rispondere", example: "Please respond today." },
   { level: "B2", en: "solve", it: "risolvere", example: "We need to solve this problem." },
   { level: "B2", en: "support", it: "sostenere; supporto", example: "Friends support each other." },
+
+  // Most useful everyday words — A1 additions
+  { level: "A1", en: "welcome", it: "benvenuto", example: "Welcome to my house." },
+  { level: "A1", en: "yesterday", it: "ieri", example: "Yesterday I stayed at home." },
+  { level: "A1", en: "now", it: "adesso", example: "I am busy now." },
+  { level: "A1", en: "here", it: "qui", example: "Come here, please." },
+  { level: "A1", en: "there", it: "lì", example: "The shop is over there." },
+  { level: "A1", en: "man", it: "uomo", example: "The man is my father." },
+  { level: "A1", en: "woman", it: "donna", example: "The woman is a doctor." },
+  { level: "A1", en: "mother", it: "madre", example: "My mother cooks well." },
+  { level: "A1", en: "father", it: "padre", example: "My father works in Bari." },
+  { level: "A1", en: "happy", it: "felice", example: "I am happy today." },
+  { level: "A1", en: "big", it: "grande", example: "This is a big house." },
+  { level: "A1", en: "small", it: "piccolo", example: "I have a small dog." },
 ];
 
 export const WRITE_PROMPTS: WritePrompt[] = [
