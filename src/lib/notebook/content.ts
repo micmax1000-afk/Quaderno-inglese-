@@ -208,6 +208,20 @@ export const SEED_WORDS: SeedWord[] = [
   { level: "A1", en: "happy", it: "felice", example: "I am happy today." },
   { level: "A1", en: "big", it: "grande", example: "This is a big house." },
   { level: "A1", en: "small", it: "piccolo", example: "I have a small dog." },
+
+  // Most useful everyday words — A2 additions
+  { level: "A2", en: "everyone", it: "tutti", example: "Everyone is ready now." },
+  { level: "A2", en: "something", it: "qualcosa", example: "I want something to drink." },
+  { level: "A2", en: "nothing", it: "niente", example: "There is nothing to eat." },
+  { level: "A2", en: "because", it: "perché", example: "I stayed home because it rained." },
+  { level: "A2", en: "also", it: "anche", example: "She also speaks French." },
+  { level: "A2", en: "very", it: "molto", example: "The film was very good." },
+  { level: "A2", en: "too", it: "troppo", example: "This coffee is too hot." },
+  { level: "A2", en: "look for", it: "cercare", example: "I am looking for my keys." },
+  { level: "A2", en: "wait", it: "aspettare", example: "Please wait a moment." },
+  { level: "A2", en: "start", it: "iniziare", example: "The film starts at eight." },
+  { level: "A2", en: "easy", it: "facile", example: "This exercise is easy." },
+  { level: "A2", en: "difficult", it: "difficile", example: "English is difficult but fun." },
 ];
 
 export const WRITE_PROMPTS: WritePrompt[] = [
