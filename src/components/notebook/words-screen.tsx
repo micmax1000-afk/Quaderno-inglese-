@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Plus, Volume2 } from "lucide-react";
 import { LEVELS, type Grade, type Level } from "@/lib/notebook/types";
 import { audioFailure, speakEnglish } from "@/lib/notebook/speech";
-import { dueCards, normalizeEn } from "@/lib/notebook/srs";
+import { dueCards } from "@/lib/notebook/srs";
 import { useNotebook } from "@/lib/notebook/store";
 import { generateWords } from "@/lib/notebook/nvidia";
 import { Chip, Panel, PrimaryButton, QuietButton } from "./ui";
@@ -145,6 +145,22 @@ export function WordsScreen() {
           <p className="text-sm text-muted">
             {list.length} {list.length === 1 ? "parola" : "parole"}
           </p>
+          {list.length === 0 ? (
+            <Panel>
+              <h2 className="text-xl">Nessuna parola trovata</h2>
+              <p className="mt-2 text-muted">Prova a cambiare ricerca o filtri.</p>
+              <QuietButton
+                className="mt-4 w-auto"
+                onClick={() => {
+                  setQuery("");
+                  setFilter("all");
+                  setStatus("all");
+                }}
+              >
+                Azzera filtri
+              </QuietButton>
+            </Panel>
+          ) : null}
           <ul className="flex flex-col gap-2">
             {list.map((item) => (
               <li key={item.id} className="rounded-2xl border border-rule bg-card px-4 py-3">
