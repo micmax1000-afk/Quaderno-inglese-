@@ -165,7 +165,6 @@ export const SEED_WORDS: SeedWord[] = [
   { level: "B1", en: "weather", it: "tempo (meteo)", example: "The weather is sunny today." },
   { level: "B1", en: "season", it: "stagione", example: "Autumn is my favourite season." },
   { level: "B1", en: "journey", it: "viaggio", example: "The journey took three hours." },
-  { level: "B1", en: "ticket", it: "biglietto", example: "I have lost my ticket." },
   { level: "B1", en: "passport", it: "passaporto", example: "Do not forget your passport." },
   { level: "B1", en: "luggage", it: "bagaglio", example: "My luggage is very heavy." },
 
