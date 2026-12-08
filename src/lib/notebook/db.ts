@@ -76,13 +76,21 @@ export function migrateSnapshot(raw: unknown, now = Date.now()): Snapshot {
     autoSpeak: settingsIn.autoSpeak !== false,
     theme: settingsIn.theme === "night" ? "night" : "paper",
   };
-  const cards = Array.isArray(data.cards)
+  const storedCards = Array.isArray(data.cards)
     ? data.cards.filter((card): card is Card => {
         if (!card || typeof card !== "object") return false;
         const c = card as Card;
         return typeof c.id === "string" && typeof c.en === "string" && typeof c.it === "string";
       })
     : [];
+  // Merge any seed cards missing from an existing snapshot (e.g. newly added
+  // vocabulary) without touching the user's progress on cards already saved.
+  const storedIds = new Set(storedCards.map((c) => c.id));
+  const storedEn = new Set(storedCards.map((c) => c.en.toLowerCase()));
+  const missingSeedCards = seedCards(now).filter(
+    (c) => !storedIds.has(c.id) && !storedEn.has(c.en.toLowerCase()),
+  );
+  const cards = storedCards.length || missingSeedCards.length ? [...storedCards, ...missingSeedCards] : seedCards(now);
   const statsIn = (data.stats ?? {}) as Partial<Stats>;
   const stats: Stats = {
     ...emptyStats(),
