@@ -168,6 +168,32 @@ export const SEED_WORDS: SeedWord[] = [
   { level: "B1", en: "ticket", it: "biglietto", example: "I have lost my ticket." },
   { level: "B1", en: "passport", it: "passaporto", example: "Do not forget your passport." },
   { level: "B1", en: "luggage", it: "bagaglio", example: "My luggage is very heavy." },
+
+  // Oxford essential vocabulary — B2 additions
+  { level: "B2", en: "achieve", it: "raggiungere (obiettivo)", example: "You can achieve your goal." },
+  { level: "B2", en: "benefit", it: "vantaggio; beneficio", example: "Exercise has many benefits." },
+  { level: "B2", en: "challenge", it: "sfida", example: "Learning English is a challenge." },
+  { level: "B2", en: "consider", it: "considerare", example: "Consider all the options." },
+  { level: "B2", en: "contain", it: "contenere", example: "This box contains old photos." },
+  { level: "B2", en: "create", it: "creare", example: "She creates beautiful art." },
+  { level: "B2", en: "develop", it: "sviluppare", example: "We develop new skills." },
+  { level: "B2", en: "discuss", it: "discutere", example: "Let us discuss the plan." },
+  { level: "B2", en: "encourage", it: "incoraggiare", example: "Teachers encourage students." },
+  { level: "B2", en: "expand", it: "espandere", example: "The company wants to expand." },
+  { level: "B2", en: "feature", it: "caratteristica", example: "Safety is an important feature." },
+  { level: "B2", en: "focus", it: "concentrarsi", example: "Focus on your goal." },
+  { level: "B2", en: "improve", it: "migliorare", example: "Practice improves your English." },
+  { level: "B2", en: "increase", it: "aumentare", example: "Prices increase every year." },
+  { level: "B2", en: "involve", it: "coinvolgere", example: "The project involves ten people." },
+  { level: "B2", en: "maintain", it: "mantenere", example: "Maintain a healthy routine." },
+  { level: "B2", en: "manage", it: "riuscire a gestire", example: "I can manage without help." },
+  { level: "B2", en: "opportunity", it: "opportunità", example: "This is a great opportunity." },
+  { level: "B2", en: "prevent", it: "prevenire", example: "Exercise can prevent illness." },
+  { level: "B2", en: "provide", it: "fornire", example: "The hotel provides breakfast." },
+  { level: "B2", en: "require", it: "richiedere", example: "This job requires patience." },
+  { level: "B2", en: "respond", it: "rispondere", example: "Please respond today." },
+  { level: "B2", en: "solve", it: "risolvere", example: "We need to solve this problem." },
+  { level: "B2", en: "support", it: "sostenere; supporto", example: "Friends support each other." },
 ];
 
 export const WRITE_PROMPTS: WritePrompt[] = [
