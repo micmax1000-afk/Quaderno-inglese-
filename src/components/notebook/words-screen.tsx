@@ -77,7 +77,21 @@ export function WordsScreen() {
     }
   }
 
-  const list = cards.filter((item) => filter === "all" || item.level === filter);
+  const now = Date.now();
+  const normalizedQuery = normalizeEn(query);
+  const list = cards.filter((item) => {
+    if (filter !== "all" && item.level !== filter) return false;
+    if (status === "new" && item.reps !== 0) return false;
+    if (status === "due" && item.due > now) return false;
+    if (status === "learned" && !(item.reps >= 2 && item.due > now)) return false;
+    if (
+      normalizedQuery &&
+      !normalizeEn(item.en).includes(normalizedQuery) &&
+      !normalizeEn(item.it).includes(normalizedQuery)
+    )
+      return false;
+    return true;
+  });
 
   return (
     <div className="flex flex-col gap-4">
