@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { promptsFor } from "@/lib/notebook/content";
+import { promptsFor, type WritePrompt } from "@/lib/notebook/content";
+import { generatePrompt } from "@/lib/notebook/nvidia";
 import { offlineWrite } from "@/lib/notebook/score";
 import { useNotebook } from "@/lib/notebook/store";
 import { ask } from "@/lib/notebook/ask";
@@ -19,13 +20,16 @@ export function WriteScreen() {
   const [tutor, setTutor] = useState<TutorResult | null>(null);
   const [tutorError, setTutorError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [custom, setCustom] = useState<WritePrompt | null>(null);
+  const [making, setMaking] = useState(false);
 
   const prompts = useMemo(() => promptsFor(settings.level), [settings.level]);
-  const prompt = prompts[index] ?? prompts[0];
+  const prompt = custom ?? prompts[index] ?? prompts[0];
 
   function changeLevel(level: Level) {
     patchSettings({ level });
     setIndex(0);
+    setCustom(null);
     clearResult();
   }
 
@@ -34,6 +38,21 @@ export function WriteScreen() {
     setTutor(null);
     setTutorError("");
     setSaved(false);
+  }
+
+  async function makePrompt() {
+    setMaking(true);
+    setTutorError("");
+    try {
+      const next = await generatePrompt(settings.level);
+      setCustom(next);
+      setText("");
+      clearResult();
+    } catch (error) {
+      setTutorError(error instanceof Error ? error.message : "NVIDIA non risponde.");
+    } finally {
+      setMaking(false);
+    }
   }
 
   async function correct() {
@@ -99,9 +118,10 @@ export function WriteScreen() {
         {prompts.map((item, itemIndex) => (
           <Chip
             key={item.id}
-            active={itemIndex === index}
+            active={!custom && itemIndex === index}
             onClick={() => {
               setIndex(itemIndex);
+              setCustom(null);
               clearResult();
             }}
           >
@@ -109,6 +129,9 @@ export function WriteScreen() {
           </Chip>
         ))}
       </div>
+      <QuietButton onClick={() => void makePrompt()} disabled={making}>
+        {making ? "NVIDIA sta scrivendo…" : custom ? "Altro tema da NVIDIA" : "Crea un tema con NVIDIA"}
+      </QuietButton>
       <Panel>
         <p className="text-xs font-semibold tracking-wide text-muted uppercase">{prompt.level}</p>
         <h2 className="mt-1 text-2xl">{prompt.title}</h2>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Mic, Volume2 } from "lucide-react";
-import { listenFor } from "@/lib/notebook/content";
+import { listenFor, type ListenItem } from "@/lib/notebook/content";
+import { generateSentences } from "@/lib/notebook/nvidia";
 import { similarity } from "@/lib/notebook/score";
 import { speakEnglish, startDictation } from "@/lib/notebook/speech";
 import { useNotebook } from "@/lib/notebook/store";
@@ -11,7 +12,9 @@ import { Panel, PrimaryButton, QuietButton } from "./ui";
 export function SpeakScreen() {
   const settings = useNotebook((s) => s.settings);
   const record = useNotebook((s) => s.record);
-  const items = useMemo(() => listenFor(settings.level), [settings.level]);
+  const itemsBase = useMemo(() => listenFor(settings.level), [settings.level]);
+  const [extra, setExtra] = useState<ListenItem[]>([]);
+  const items = useMemo(() => [...extra, ...itemsBase], [extra, itemsBase]);
   const [index, setIndex] = useState(0);
   const [heard, setHeard] = useState("");
   const [score, setScore] = useState<number | null>(null);
@@ -20,6 +23,7 @@ export function SpeakScreen() {
   const [busy, setBusy] = useState(false);
   const [tutor, setTutor] = useState<TutorResult | null>(null);
   const [tutorError, setTutorError] = useState("");
+  const [making, setMaking] = useState(false);
   const item = items[index % Math.max(items.length, 1)];
 
   useEffect(() => {
@@ -27,6 +31,28 @@ export function SpeakScreen() {
     const id = window.setTimeout(() => speakEnglish(item.en, settings.speechRate), 250);
     return () => window.clearTimeout(id);
   }, [item, settings.autoSpeak, settings.speechRate]);
+
+  async function makeSentences() {
+    setMaking(true);
+    setTutorError("");
+    try {
+      const created = await generateSentences(settings.level);
+      if (!created.length) {
+        setTutorError("NVIDIA non ha mandato frasi utilizzabili.");
+        return;
+      }
+      setExtra((current) => [...created, ...current]);
+      setIndex(0);
+      setHeard("");
+      setScore(null);
+      setTutor(null);
+      setMicNote("");
+    } catch (error) {
+      setTutorError(error instanceof Error ? error.message : "NVIDIA non risponde.");
+    } finally {
+      setMaking(false);
+    }
+  }
 
   function next() {
     setIndex((value) => value + 1);
@@ -144,6 +170,9 @@ export function SpeakScreen() {
           ))}
         </Panel>
       ) : null}
+      <QuietButton onClick={() => void makeSentences()} disabled={making}>
+        {making ? "NVIDIA sta scrivendo…" : "Crea frasi con NVIDIA"}
+      </QuietButton>
       <QuietButton onClick={next}>Frase successiva</QuietButton>
     </div>
   );

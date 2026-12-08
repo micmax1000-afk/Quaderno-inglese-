@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LEVELS, type Level } from "@/lib/notebook/types";
-import { readApiKey, writeApiKey } from "@/lib/notebook/api-key";
+import { readApiKey, readNvidiaKey, readNvidiaModel, writeApiKey, writeNvidiaKey, writeNvidiaModel } from "@/lib/notebook/api-key";
 import { useNotebook } from "@/lib/notebook/store";
 import { Chip, Panel, QuietButton } from "./ui";
 
@@ -18,9 +18,15 @@ export function SettingsScreen() {
   const [apiDraft, setApiDraft] = useState("");
   const [apiSaved, setApiSaved] = useState(false);
   const [apiNote, setApiNote] = useState("");
+  const [nvDraft, setNvDraft] = useState("");
+  const [nvSaved, setNvSaved] = useState(false);
+  const [nvModel, setNvModel] = useState("");
+  const [nvNote, setNvNote] = useState("");
 
   useEffect(() => {
     setApiSaved(Boolean(readApiKey()));
+    setNvSaved(Boolean(readNvidiaKey()));
+    setNvModel(readNvidiaModel());
   }, []);
 
   function download(filename: string, contents: string, type: string) {
@@ -134,6 +140,62 @@ export function SettingsScreen() {
           ) : null}
         </div>
         {apiNote ? <p className="text-sm">{apiNote}</p> : null}
+        <h2 className="pt-2 text-xl">NVIDIA</h2>
+        <p className="text-sm text-muted">
+          La chiave di build.nvidia.com crea parole e frasi. Resta su questo dispositivo e non entra
+          nell'esportazione. Il modello predefinito è meta/llama-3.3-70b-instruct.
+        </p>
+        <label className="flex flex-col gap-2 text-sm">
+          <span className="font-semibold">{nvSaved ? "Sostituisci la chiave NVIDIA" : "Chiave NVIDIA"}</span>
+          <input
+            type="password"
+            autoComplete="off"
+            value={nvDraft}
+            placeholder={nvSaved ? "Chiave già salvata" : "nvapi-…"}
+            onChange={(event) => setNvDraft(event.target.value)}
+            className="h-12 rounded-2xl border border-rule bg-paper px-3"
+          />
+        </label>
+        <label className="flex flex-col gap-2 text-sm">
+          <span className="font-semibold">Modello</span>
+          <input
+            value={nvModel}
+            onChange={(event) => setNvModel(event.target.value)}
+            aria-label="Modello NVIDIA"
+            className="h-12 rounded-2xl border border-rule bg-paper px-3"
+          />
+        </label>
+        <div className="flex gap-2">
+          <QuietButton
+            onClick={() => {
+              if (!nvDraft.trim() && !nvSaved) {
+                setNvNote("Incolla prima la chiave NVIDIA.");
+                return;
+              }
+              if (nvDraft.trim()) writeNvidiaKey(nvDraft);
+              writeNvidiaModel(nvModel);
+              setNvDraft("");
+              setNvSaved(Boolean(readNvidiaKey()));
+              setNvModel(readNvidiaModel());
+              setNvNote("Impostazioni NVIDIA salvate su questo dispositivo.");
+            }}
+          >
+            Salva NVIDIA
+          </QuietButton>
+          {nvSaved ? (
+            <QuietButton
+              onClick={() => {
+                writeNvidiaKey("");
+                setNvDraft("");
+                setNvSaved(false);
+                setNvNote("Chiave NVIDIA rimossa.");
+              }}
+            >
+              Rimuovi
+            </QuietButton>
+          ) : null}
+        </div>
+        {nvNote ? <p className="text-sm">{nvNote}</p> : null}
         <button
           type="button"
           role="switch"

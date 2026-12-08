@@ -4,6 +4,7 @@ import { LEVELS, type Grade, type Level } from "@/lib/notebook/types";
 import { speakEnglish } from "@/lib/notebook/speech";
 import { dueCards } from "@/lib/notebook/srs";
 import { useNotebook } from "@/lib/notebook/store";
+import { generateWords } from "@/lib/notebook/nvidia";
 import { Chip, Panel, PrimaryButton, QuietButton } from "./ui";
 
 const GRADES: { id: Grade; label: string }[] = [
@@ -25,6 +26,8 @@ export function WordsScreen() {
   const [filter, setFilter] = useState<Level | "all">("all");
   const [en, setEn] = useState("");
   const [it, setIt] = useState("");
+  const [topic, setTopic] = useState("");
+  const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
 
   const due = useMemo(() => dueCards(cards), [cards]);
@@ -43,6 +46,23 @@ export function WordsScreen() {
     if (ok) {
       setEn("");
       setIt("");
+    }
+  }
+
+  async function createWords() {
+    setBusy(true);
+    setNote("");
+    try {
+      const words = await generateWords(settings.level, topic);
+      let added = 0;
+      for (const word of words) {
+        if (addCard({ ...word, level: settings.level })) added += 1;
+      }
+      setNote(added ? `${added} parole nuove nel ripasso di oggi.` : "Nessuna parola nuova.");
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : "NVIDIA non risponde.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -152,6 +172,16 @@ export function WordsScreen() {
             aria-label="Traduzione in italiano"
             className="h-11 rounded-xl border border-rule bg-paper px-3"
           />
+          <input
+            value={topic}
+            onChange={(event) => setTopic(event.target.value)}
+            placeholder="Tema, per esempio cucina"
+            aria-label="Tema delle parole"
+            className="h-11 rounded-xl border border-rule bg-paper px-3"
+          />
+          <QuietButton onClick={() => void createWords()} disabled={busy}>
+            {busy ? "NVIDIA sta scrivendo…" : "Crea parole con NVIDIA"}
+          </QuietButton>
           <QuietButton onClick={saveWord}>
             <Plus className="size-4" aria-hidden="true" />
             Metti in ripasso
