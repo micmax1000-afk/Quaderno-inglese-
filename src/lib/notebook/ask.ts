@@ -1,7 +1,6 @@
-import { Capacitor } from "@capacitor/core";
 import type { Level, TutorError, TutorResponse } from "./types";
-import { readApiKey } from "./api-key";
-import { askTutor } from "./tutor";
+import { readApiKey, readTutorApi } from "./api-key";
+import { nvidiaText } from "./nvidia";
 
 export type AskInput = {
   task: "write" | "repeat" | "chat";
@@ -62,7 +61,7 @@ function shape(data: Record<string, unknown>): TutorResponse {
   };
 }
 
-async function askWithKey(apiKey: string, input: AskInput): Promise<TutorResponse> {
+function prompt(input: AskInput) {
   const system = [
     `You are an English teacher for an Italian learner at CEFR ${input.level}.`,
     "Tone: clear, kind, brief. Corrections and tips in Italian. Model English only in corrected/reply.",
@@ -81,29 +80,10 @@ async function askWithKey(apiKey: string, input: AskInput): Promise<TutorRespons
   ]
     .filter(Boolean)
     .join("\n");
-  const res = await fetch("https://api.x.ai/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model: "grok-4.5",
-      temperature: 0.3,
-      max_tokens: 550,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-    }),
-  });
-  if (res.status === 401) return { ok: false, error: "La chiave API non è valida." };
-  if (res.status === 429) return { ok: false, error: "Limite della chiave raggiunto. Riprova tra poco." };
-  if (!res.ok) return { ok: false, error: "Il tutor non è disponibile adesso." };
-  const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  const text = body.choices?.[0]?.message?.content ?? "";
-  if (!text.trim()) return { ok: false, error: "Risposta vuota dal tutor." };
+  return { system, user };
+}
+
+function fromText(text: string): TutorResponse {
   try {
     return shape(extractJson(text));
   } catch {
@@ -111,23 +91,53 @@ async function askWithKey(apiKey: string, input: AskInput): Promise<TutorRespons
   }
 }
 
-export async function ask(input: AskInput): Promise<TutorResponse> {
-  const key = readApiKey();
-  if (Capacitor.isNativePlatform()) {
-    if (!key) {
-      return {
-        ok: false,
-        error: "Apri Impostazioni e incolla la chiave API. Resta solo su questo telefono.",
-      };
-    }
-    return askWithKey(key, input);
+async function askXai(input: AskInput): Promise<TutorResponse> {
+  const apiKey = readApiKey();
+  if (!apiKey) {
+    return { ok: false, error: "Il tutor usa xAI. Incolla la chiave in Impostazioni." };
   }
+  const { system, user } = prompt(input);
+  let res: Response;
   try {
-    const result = await askTutor({ data: input });
-    if (result.ok || !key) return result;
-    return askWithKey(key, input);
+    res = await fetch("https://api.x.ai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "grok-4.5",
+        temperature: 0.3,
+        max_tokens: 700,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+      }),
+    });
   } catch {
-    if (key) return askWithKey(key, input);
-    return { ok: false, error: "Non riesco a raggiungere il tutor." };
+    return { ok: false, error: "Non riesco a raggiungere xAI da questo telefono." };
   }
+  if (res.status === 401) return { ok: false, error: "La chiave xAI non è valida." };
+  if (res.status === 429) return { ok: false, error: "Limite della chiave xAI raggiunto. Riprova tra poco." };
+  if (!res.ok) return { ok: false, error: "xAI non è disponibile adesso." };
+  const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  const text = body.choices?.[0]?.message?.content ?? "";
+  if (!text.trim()) return { ok: false, error: "Risposta vuota da xAI." };
+  return fromText(text);
+}
+
+async function askNvidia(input: AskInput): Promise<TutorResponse> {
+  const { system, user } = prompt(input);
+  try {
+    const text = await nvidiaText(system, user, 0.3);
+    return fromText(text);
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "NVIDIA non risponde." };
+  }
+}
+
+export async function ask(input: AskInput): Promise<TutorResponse> {
+  if (readTutorApi() === "xai") return askXai(input);
+  return askNvidia(input);
 }

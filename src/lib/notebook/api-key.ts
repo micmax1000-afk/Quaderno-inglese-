@@ -1,8 +1,11 @@
 const XAI_KEY = "quaderno.xai";
 const NVIDIA_KEY = "quaderno.nvidia";
 const NVIDIA_MODEL = "quaderno.nvidia.model";
+const TUTOR_API = "quaderno.tutor";
 
 export const DEFAULT_NVIDIA_MODEL = "meta/llama-3.3-70b-instruct";
+
+export type TutorApi = "nvidia" | "xai";
 
 function read(key: string) {
   if (typeof window === "undefined") return "";
@@ -41,4 +44,16 @@ export function readNvidiaModel() {
 
 export function writeNvidiaModel(value: string) {
   write(NVIDIA_MODEL, value);
+}
+
+export function readTutorApi(): TutorApi {
+  const saved = read(TUTOR_API);
+  if (saved === "nvidia" || saved === "xai") return saved;
+  if (read(NVIDIA_KEY)) return "nvidia";
+  if (read(XAI_KEY)) return "xai";
+  return "nvidia";
+}
+
+export function writeTutorApi(value: TutorApi) {
+  write(TUTOR_API, value);
 }

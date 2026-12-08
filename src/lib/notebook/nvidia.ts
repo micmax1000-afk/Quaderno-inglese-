@@ -24,6 +24,11 @@ function extractJson(raw: string): Record<string, unknown> {
 }
 
 async function complete(system: string, user: string) {
+  const text = await nvidiaText(system, user, 0.7);
+  return extractJson(text);
+}
+
+export async function nvidiaText(system: string, user: string, temperature = 0.4) {
   const key = readNvidiaKey();
   if (!key) throw new Error("Incolla la chiave NVIDIA in Impostazioni.");
   let res: Response;
@@ -37,7 +42,7 @@ async function complete(system: string, user: string) {
       },
       body: JSON.stringify({
         model: readNvidiaModel(),
-        temperature: 0.7,
+        temperature,
         max_tokens: 900,
         messages: [
           { role: "system", content: system },
@@ -56,7 +61,7 @@ async function complete(system: string, user: string) {
   const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   const text = body.choices?.[0]?.message?.content ?? "";
   if (!text.trim()) throw new Error("Risposta vuota da NVIDIA.");
-  return extractJson(text);
+  return text;
 }
 
 export async function generateWords(level: Level, topic: string) {

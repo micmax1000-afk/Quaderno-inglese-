@@ -20,7 +20,7 @@ Per il tutor aggiungi `XAI_API_KEY` nel file `.env`.
 
 Ogni push su `main` lancia GitHub Actions e produce un APK di prova. Lo scarichi dalla scheda Actions, nell'artefatto **Quaderno**. Non è firmato per il Play Store.
 
-Nell'app, la chiave del tutor si incolla in Impostazioni. Si crea su [console.x.ai](https://console.x.ai/) e non viene inclusa nel repository. La chiave NVIDIA, da [build.nvidia.com](https://build.nvidia.com/), crea parole, temi e frasi da ascoltare. Anche quella resta solo sul telefono.
+Il tutor non usa un server. In Impostazioni scegli NVIDIA o xAI: la chiamata parte dal telefono con la chiave che hai incollato. La chiave xAI si crea su [console.x.ai](https://console.x.ai/), quella NVIDIA su [build.nvidia.com](https://build.nvidia.com/). Nessuna delle due entra nel repository.
 
 
 - **Oggi**: streak, minuti, parole in scadenza, tema e testi recenti

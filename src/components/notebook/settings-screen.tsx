@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LEVELS, type Level } from "@/lib/notebook/types";
-import { readApiKey, readNvidiaKey, readNvidiaModel, writeApiKey, writeNvidiaKey, writeNvidiaModel } from "@/lib/notebook/api-key";
+import { readApiKey, readNvidiaKey, readNvidiaModel, readTutorApi, writeApiKey, writeNvidiaKey, writeNvidiaModel, writeTutorApi, type TutorApi } from "@/lib/notebook/api-key";
 import { useNotebook } from "@/lib/notebook/store";
 import { Chip, Panel, QuietButton } from "./ui";
 
@@ -22,11 +22,13 @@ export function SettingsScreen() {
   const [nvSaved, setNvSaved] = useState(false);
   const [nvModel, setNvModel] = useState("");
   const [nvNote, setNvNote] = useState("");
+  const [tutorApi, setTutorApi] = useState<TutorApi>("nvidia");
 
   useEffect(() => {
     setApiSaved(Boolean(readApiKey()));
     setNvSaved(Boolean(readNvidiaKey()));
     setNvModel(readNvidiaModel());
+    setTutorApi(readTutorApi());
   }, []);
 
   function download(filename: string, contents: string, type: string) {
@@ -97,9 +99,29 @@ export function SettingsScreen() {
       <Panel className="flex flex-col gap-3">
         <h2 className="text-xl">Tutor</h2>
         <p className="text-sm text-muted">
-          La chiave di xAI serve al tutor nell'app sul telefono. Si crea su console.x.ai, resta solo su
-          questo dispositivo e non entra nel file esportato.
+          La correzione parte da questo telefono e va dritta all'API che scegli. Non c'è un server in mezzo.
+          La chiave resta sul dispositivo e non entra nel file esportato.
         </p>
+        <div className="flex gap-2">
+          <Chip
+            active={tutorApi === "nvidia"}
+            onClick={() => {
+              writeTutorApi("nvidia");
+              setTutorApi("nvidia");
+            }}
+          >
+            NVIDIA
+          </Chip>
+          <Chip
+            active={tutorApi === "xai"}
+            onClick={() => {
+              writeTutorApi("xai");
+              setTutorApi("xai");
+            }}
+          >
+            xAI
+          </Chip>
+        </div>
         <label className="flex flex-col gap-2 text-sm">
           <span className="font-semibold">{apiSaved ? "Sostituisci la chiave" : "Chiave API"}</span>
           <input
@@ -142,8 +164,8 @@ export function SettingsScreen() {
         {apiNote ? <p className="text-sm">{apiNote}</p> : null}
         <h2 className="pt-2 text-xl">NVIDIA</h2>
         <p className="text-sm text-muted">
-          La chiave di build.nvidia.com crea parole e frasi. Resta su questo dispositivo e non entra
-          nell'esportazione. Il modello predefinito è meta/llama-3.3-70b-instruct.
+          La chiave di build.nvidia.com serve al tutor, alle parole e alle frasi. Resta su questo dispositivo.
+          Il modello predefinito è meta/llama-3.3-70b-instruct.
         </p>
         <label className="flex flex-col gap-2 text-sm">
           <span className="font-semibold">{nvSaved ? "Sostituisci la chiave NVIDIA" : "Chiave NVIDIA"}</span>
