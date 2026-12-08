@@ -3,7 +3,7 @@ import { Mic, Volume2 } from "lucide-react";
 import { listenFor, type ListenItem } from "@/lib/notebook/content";
 import { generateSentences } from "@/lib/notebook/nvidia";
 import { similarity } from "@/lib/notebook/score";
-import { speakEnglish, startDictation } from "@/lib/notebook/speech";
+import { audioFailure, speakEnglish, startDictation } from "@/lib/notebook/speech";
 import { useNotebook } from "@/lib/notebook/store";
 import { ask } from "@/lib/notebook/ask";
 import type { TutorResult } from "@/lib/notebook/types";
@@ -28,7 +28,11 @@ export function SpeakScreen() {
 
   useEffect(() => {
     if (!item || !settings.autoSpeak) return;
-    const id = window.setTimeout(() => speakEnglish(item.en, settings.speechRate), 250);
+    const id = window.setTimeout(() => {
+      void speakEnglish(item.en, settings.speechRate).then((ok) => {
+        if (!ok) setMicNote(audioFailure());
+      });
+    }, 250);
     return () => window.clearTimeout(id);
   }, [item, settings.autoSpeak, settings.speechRate]);
 
@@ -75,6 +79,7 @@ export function SpeakScreen() {
     const rec = startDictation(
       (text) => setHeard(text),
       () => setListening(false),
+      (message) => setMicNote(message),
     );
     if (!rec) {
       setMicNote("Il microfono non è disponibile qui. Puoi scrivere quello che hai sentito.");
@@ -123,7 +128,15 @@ export function SpeakScreen() {
       <Panel>
         <p className="text-xs font-semibold tracking-wide text-muted uppercase">In italiano</p>
         <h2 className="mt-2 text-2xl">{item.it}</h2>
-        <QuietButton className="mt-4" onClick={() => speakEnglish(item.en, settings.speechRate)}>
+        <QuietButton
+          className="mt-4"
+          onClick={() => {
+            setMicNote("");
+            void speakEnglish(item.en, settings.speechRate).then((ok) => {
+              if (!ok) setMicNote(audioFailure());
+            });
+          }}
+        >
           <Volume2 className="size-4" aria-hidden="true" />
           Ascolta in inglese
         </QuietButton>

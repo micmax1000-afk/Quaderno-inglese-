@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { DIALOGUES, type DialogueChoice } from "@/lib/notebook/content";
-import { speakEnglish } from "@/lib/notebook/speech";
+import { audioFailure, speakEnglish } from "@/lib/notebook/speech";
 import { useNotebook } from "@/lib/notebook/store";
 import { ask } from "@/lib/notebook/ask";
 import type { TutorError } from "@/lib/notebook/types";
@@ -36,7 +36,11 @@ export function TalkScreen() {
 
   function pushLine(line: Omit<Line, "id">) {
     setLines((current) => [...current, { ...line, id: `${Date.now()}-${current.length}` }]);
-    if (settings.autoSpeak && line.role === "assistant") speakEnglish(line.en, settings.speechRate);
+    if (settings.autoSpeak && line.role === "assistant") {
+      void speakEnglish(line.en, settings.speechRate).then((ok) => {
+        if (!ok) setNote(audioFailure());
+      });
+    }
   }
 
   function choose(choice: DialogueChoice) {
@@ -60,7 +64,11 @@ export function TalkScreen() {
       );
       return next;
     });
-    if (settings.autoSpeak) speakEnglish(follow ? follow.tutor : closing.en, settings.speechRate);
+    if (settings.autoSpeak) {
+      void speakEnglish(follow ? follow.tutor : closing.en, settings.speechRate).then((ok) => {
+        if (!ok) setNote(audioFailure());
+      });
+    }
     setBeat(follow ? beat + 1 : pack.beats.length);
   }
 

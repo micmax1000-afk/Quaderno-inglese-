@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Plus, Volume2 } from "lucide-react";
 import { LEVELS, type Grade, type Level } from "@/lib/notebook/types";
-import { speakEnglish } from "@/lib/notebook/speech";
+import { audioFailure, speakEnglish } from "@/lib/notebook/speech";
 import { dueCards } from "@/lib/notebook/srs";
 import { useNotebook } from "@/lib/notebook/store";
 import { generateWords } from "@/lib/notebook/nvidia";
@@ -120,7 +120,11 @@ export function WordsScreen() {
               type="button"
               aria-label="Ascolta la parola"
               className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-rule"
-              onClick={() => speakEnglish(card.en, settings.speechRate)}
+              onClick={() => {
+                void speakEnglish(card.en, settings.speechRate).then((ok) => {
+                  if (!ok) setNote(audioFailure());
+                });
+              }}
             >
               <Volume2 className="size-5" aria-hidden="true" />
             </button>
