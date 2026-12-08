@@ -2,10 +2,19 @@ import { useMemo, useState } from "react";
 import { Plus, Volume2 } from "lucide-react";
 import { LEVELS, type Grade, type Level } from "@/lib/notebook/types";
 import { audioFailure, speakEnglish } from "@/lib/notebook/speech";
-import { dueCards } from "@/lib/notebook/srs";
+import { dueCards, normalizeEn } from "@/lib/notebook/srs";
 import { useNotebook } from "@/lib/notebook/store";
 import { generateWords } from "@/lib/notebook/nvidia";
 import { Chip, Panel, PrimaryButton, QuietButton } from "./ui";
+
+type BrowseStatus = "all" | "new" | "due" | "learned";
+
+const BROWSE_STATUSES: { id: BrowseStatus; label: string }[] = [
+  { id: "all", label: "Tutte" },
+  { id: "new", label: "Nuove" },
+  { id: "due", label: "In scadenza" },
+  { id: "learned", label: "Imparate" },
+];
 
 const GRADES: { id: Grade; label: string }[] = [
   { id: "again", label: "Ancora" },
@@ -24,6 +33,8 @@ export function WordsScreen() {
   const [keepGoing, setKeepGoing] = useState(false);
   const [browse, setBrowse] = useState(false);
   const [filter, setFilter] = useState<Level | "all">("all");
+  const [status, setStatus] = useState<BrowseStatus>("all");
+  const [query, setQuery] = useState("");
   const [en, setEn] = useState("");
   const [it, setIt] = useState("");
   const [topic, setTopic] = useState("");
