@@ -116,6 +116,32 @@ export const SEED_WORDS: SeedWord[] = [
   { level: "A1", en: "time", it: "tempo; ora", example: "What time is it?" },
   { level: "A1", en: "money", it: "denaro", example: "I have no money today." },
   { level: "A1", en: "phone", it: "telefono", example: "My phone is in my bag." },
+
+  // Oxford essential vocabulary — A2 additions
+  { level: "A2", en: "always", it: "sempre", example: "I always drink coffee in the morning." },
+  { level: "A2", en: "often", it: "spesso", example: "We often go to the market." },
+  { level: "A2", en: "never", it: "mai", example: "I never eat meat." },
+  { level: "A2", en: "arrive", it: "arrivare", example: "We arrive at noon." },
+  { level: "A2", en: "leave", it: "partire; lasciare", example: "The train leaves at eight." },
+  { level: "A2", en: "buy", it: "comprare", example: "I buy bread every day." },
+  { level: "A2", en: "sell", it: "vendere", example: "They sell fruit here." },
+  { level: "A2", en: "pay", it: "pagare", example: "Can I pay by card?" },
+  { level: "A2", en: "price", it: "prezzo", example: "The price is ten euros." },
+  { level: "A2", en: "cheap", it: "economico", example: "This bag is cheap." },
+  { level: "A2", en: "expensive", it: "costoso", example: "That watch is expensive." },
+  { level: "A2", en: "hotel", it: "albergo", example: "The hotel is near the beach." },
+  { level: "A2", en: "room", it: "stanza", example: "My room is on the second floor." },
+  { level: "A2", en: "key", it: "chiave", example: "Here is your key." },
+  { level: "A2", en: "map", it: "mappa", example: "Look at the map, please." },
+  { level: "A2", en: "bus", it: "autobus", example: "The bus stops here." },
+  { level: "A2", en: "train", it: "treno", example: "The train is fast." },
+  { level: "A2", en: "airport", it: "aeroporto", example: "We go to the airport at six." },
+  { level: "A2", en: "doctor", it: "medico", example: "I need a doctor." },
+  { level: "A2", en: "hospital", it: "ospedale", example: "The hospital is open all night." },
+  { level: "A2", en: "ill", it: "malato", example: "She is ill today." },
+  { level: "A2", en: "tired", it: "stanco", example: "I am tired after work." },
+  { level: "A2", en: "hungry", it: "affamato", example: "The children are hungry." },
+  { level: "A2", en: "thirsty", it: "assetato", example: "I am thirsty after running." },
 ];
 
 export const WRITE_PROMPTS: WritePrompt[] = [
