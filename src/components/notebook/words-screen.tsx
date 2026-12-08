@@ -69,7 +69,7 @@ export function WordsScreen() {
 
   function saveWord() {
     const ok = addCard({ en, it, level: settings.level });
-    setNote(ok ? "Aggiunta al ripasso di oggi." : "Serve inglese e italiano, e non deve esserci già.");
+    setNote(ok ? "Aggiunta al ripasso di oggi." : "Questa parola è già nel mazzo. Inserisci inglese e italiano.");
     if (ok) {
       setEn("");
       setIt("");
