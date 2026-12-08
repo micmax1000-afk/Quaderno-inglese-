@@ -236,6 +236,20 @@ export const SEED_WORDS: SeedWord[] = [
   { level: "B1", en: "problem", it: "problema", example: "We have a small problem." },
   { level: "B1", en: "solution", it: "soluzione", example: "We need a good solution." },
   { level: "B1", en: "finish", it: "finire", example: "I finish work at six." },
+
+  // Most useful everyday words — B2 additions
+  { level: "B2", en: "meanwhile", it: "nel frattempo", example: "Meanwhile, we can have lunch." },
+  { level: "B2", en: "otherwise", it: "altrimenti", example: "Hurry, otherwise we will be late." },
+  { level: "B2", en: "besides", it: "inoltre", example: "Besides, it is very cheap." },
+  { level: "B2", en: "available", it: "disponibile", example: "Is this book available?" },
+  { level: "B2", en: "necessary", it: "necessario", example: "It is necessary to book early." },
+  { level: "B2", en: "important", it: "importante", example: "This is an important decision." },
+  { level: "B2", en: "different", it: "diverso", example: "This city is very different." },
+  { level: "B2", en: "similar", it: "simile", example: "The two houses are similar." },
+  { level: "B2", en: "same", it: "stesso", example: "We have the same teacher." },
+  { level: "B2", en: "possible", it: "possibile", example: "It is possible to change it." },
+  { level: "B2", en: "certain", it: "certo", example: "I am certain about this." },
+  { level: "B2", en: "instead", it: "invece", example: "Let us stay home instead." },
 ];
 
 export const WRITE_PROMPTS: WritePrompt[] = [
