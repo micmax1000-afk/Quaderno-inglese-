@@ -222,6 +222,20 @@ export const SEED_WORDS: SeedWord[] = [
   { level: "A2", en: "start", it: "iniziare", example: "The film starts at eight." },
   { level: "A2", en: "easy", it: "facile", example: "This exercise is easy." },
   { level: "A2", en: "difficult", it: "difficile", example: "English is difficult but fun." },
+
+  // Most useful everyday words — B1 additions
+  { level: "B1", en: "however", it: "tuttavia", example: "It is cheap. However, it is not very good." },
+  { level: "B1", en: "finally", it: "finalmente", example: "We finally arrived home." },
+  { level: "B1", en: "already", it: "già", example: "I have already eaten." },
+  { level: "B1", en: "still", it: "ancora", example: "I still live in Bari." },
+  { level: "B1", en: "maybe", it: "forse", example: "Maybe it will rain tomorrow." },
+  { level: "B1", en: "really", it: "davvero", example: "I really like this city." },
+  { level: "B1", en: "probably", it: "probabilmente", example: "She will probably come late." },
+  { level: "B1", en: "answer", it: "rispondere", example: "Please answer my question." },
+  { level: "B1", en: "question", it: "domanda", example: "I have a question." },
+  { level: "B1", en: "problem", it: "problema", example: "We have a small problem." },
+  { level: "B1", en: "solution", it: "soluzione", example: "We need a good solution." },
+  { level: "B1", en: "finish", it: "finire", example: "I finish work at six." },
 ];
 
 export const WRITE_PROMPTS: WritePrompt[] = [
