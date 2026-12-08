@@ -249,7 +249,7 @@ export const SEED_WORDS: SeedWord[] = [
   { level: "B2", en: "same", it: "stesso", example: "We have the same teacher." },
   { level: "B2", en: "possible", it: "possibile", example: "It is possible to change it." },
   { level: "B2", en: "certain", it: "certo", example: "I am certain about this." },
-  { level: "B2", en: "instead", it: "invece", example: "Let us stay home instead." },
+  { level: "B2", en: "eventually", it: "alla fine; prima o poi", example: "We eventually found the house." },
 ];
 
 export const WRITE_PROMPTS: WritePrompt[] = [
