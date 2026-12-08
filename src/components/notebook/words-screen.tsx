@@ -16,6 +16,22 @@ const BROWSE_STATUSES: { id: BrowseStatus; label: string }[] = [
   { id: "learned", label: "Imparate" },
 ];
 
+function normalizeSearch(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9'\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function matchesQuery(item: { en: string; it: string }, query: string) {
+  if (!query) return true;
+  const haystack = `${normalizeSearch(item.en)} ${normalizeSearch(item.it)}`;
+  return query.split(" ").every((token) => haystack.includes(token));
+}
+
 const GRADES: { id: Grade; label: string }[] = [
   { id: "again", label: "Ancora" },
   { id: "hard", label: "Difficile" },
@@ -78,18 +94,13 @@ export function WordsScreen() {
   }
 
   const now = Date.now();
-  const normalizedQuery = normalizeEn(query);
+  const normalizedQuery = normalizeSearch(query);
   const list = cards.filter((item) => {
     if (filter !== "all" && item.level !== filter) return false;
     if (status === "new" && item.reps !== 0) return false;
     if (status === "due" && item.due > now) return false;
     if (status === "learned" && !(item.reps >= 2 && item.due > now)) return false;
-    if (
-      normalizedQuery &&
-      !normalizeEn(item.en).includes(normalizedQuery) &&
-      !normalizeEn(item.it).includes(normalizedQuery)
-    )
-      return false;
+    if (!matchesQuery(item, normalizedQuery)) return false;
     return true;
   });
 
