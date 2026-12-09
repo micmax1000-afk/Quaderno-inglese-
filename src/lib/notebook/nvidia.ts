@@ -1,6 +1,6 @@
 import type { Level } from "./types";
 import type { ListenItem, WritePrompt } from "./content";
-import { readNvidiaKey, readNvidiaModel, readOpenRouterKey, readTutorApi } from "./api-key";
+import { readNvidiaKey, readNvidiaModel, readTutorApi } from "./api-key";
 import { openRouterText } from "./openrouter";
 
 const URL = "https://integrate.api.nvidia.com/v1/chat/completions";
@@ -24,15 +24,14 @@ function extractJson(raw: string): Record<string, unknown> {
   }
 }
 
+export function activeAiLabel() {
+  return readTutorApi() === "openrouter" ? "OpenRouter" : "NVIDIA";
+}
+
 async function complete(system: string, user: string) {
-  if (readTutorApi() === "openrouter" && readOpenRouterKey()) {
-    try {
-      const text = await openRouterText(system, user, 0.7);
-      return extractJson(text);
-    } catch {
-      // Fallback NVIDIA se OpenRouter non risponde e la chiave NVIDIA è salvata.
-      if (!readNvidiaKey()) throw new Error("OpenRouter non risponde e non c'è una chiave NVIDIA salvata.");
-    }
+  if (readTutorApi() === "openrouter") {
+    const text = await openRouterText(system, user, 0.7);
+    return extractJson(text);
   }
   const text = await nvidiaText(system, user, 0.7);
   return extractJson(text);

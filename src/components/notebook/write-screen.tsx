@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { promptsFor, type WritePrompt } from "@/lib/notebook/content";
-import { generatePrompt } from "@/lib/notebook/nvidia";
+import { activeAiLabel, generatePrompt } from "@/lib/notebook/nvidia";
 import { offlineWrite } from "@/lib/notebook/score";
 import { useNotebook } from "@/lib/notebook/store";
 import { readDraft } from "@/lib/notebook/daily";
@@ -64,7 +64,7 @@ export function WriteScreen() {
       loadedFor.current = next.id;
       clearResult();
     } catch (error) {
-      setTutorError(error instanceof Error ? error.message : "NVIDIA non risponde.");
+      setTutorError(error instanceof Error ? error.message : `${activeAiLabel()} non risponde.`);
     } finally {
       setMaking(false);
     }
@@ -145,7 +145,7 @@ export function WriteScreen() {
         ))}
       </div>
       <QuietButton onClick={() => void makePrompt()} disabled={making}>
-        {making ? "NVIDIA sta scrivendo…" : custom ? "Altro tema da NVIDIA" : "Crea un tema con NVIDIA"}
+        {making ? `${activeAiLabel()} sta scrivendo…` : custom ? `Altro tema da ${activeAiLabel()}` : `Crea un tema con ${activeAiLabel()}`}
       </QuietButton>
       <Panel>
         <p className="text-xs font-semibold tracking-wide text-muted uppercase">{prompt.level}</p>
