@@ -4,7 +4,7 @@ import { LEVELS, type Grade, type Level } from "@/lib/notebook/types";
 import { audioFailure, speakEnglish } from "@/lib/notebook/speech";
 import { isNewLimitReached, newAllowance, todaysCards } from "@/lib/notebook/daily";
 import { useNotebook } from "@/lib/notebook/store";
-import { generateWords } from "@/lib/notebook/nvidia";
+import { activeAiLabel, generateWords } from "@/lib/notebook/nvidia";
 import { Chip, Panel, PrimaryButton, QuietButton } from "./ui";
 
 type BrowseStatus = "all" | "new" | "due" | "learned";
@@ -89,7 +89,7 @@ export function WordsScreen() {
       }
       setNote(added ? `${added} parole nuove nel ripasso di oggi.` : "Nessuna parola nuova.");
     } catch (error) {
-      setNote(error instanceof Error ? error.message : "NVIDIA non risponde.");
+      setNote(error instanceof Error ? error.message : `${activeAiLabel()} non risponde.`);
     } finally {
       setBusy(false);
     }
@@ -261,7 +261,7 @@ export function WordsScreen() {
             className="h-11 rounded-xl border border-rule bg-paper px-3"
           />
           <QuietButton onClick={() => void createWords()} disabled={busy}>
-            {busy ? "NVIDIA sta scrivendo…" : "Crea parole con NVIDIA"}
+            {busy ? `${activeAiLabel()} sta scrivendo…` : `Crea parole con ${activeAiLabel()}`}
           </QuietButton>
           <QuietButton onClick={saveWord}>
             <Plus className="size-4" aria-hidden="true" />
