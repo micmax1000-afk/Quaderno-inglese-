@@ -19,6 +19,10 @@ export function HomeScreen() {
   const writings = useNotebook((s) => s.writings);
   const recent = writings.slice(0, 3);
   const due = todaysCards(cards, settings.level).length;
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const minutesToday = stats.days[todayKey] ?? 0;
+  const goal = settings.dailyGoalMinutes || 10;
+  const goalPct = Math.min(100, Math.round((minutesToday / goal) * 100));
   const prompt =
     WRITE_PROMPTS.find((item) => item.level === settings.level) ?? WRITE_PROMPTS[0];
 
@@ -37,6 +41,23 @@ export function HomeScreen() {
         <Stat value={String(stats.minutes)} label="minuti" />
         <Stat value={String(due)} label="da fare" />
       </div>
+
+      <Panel>
+        <p className="text-xs font-semibold tracking-wide text-muted uppercase">Obiettivo di oggi</p>
+        <p className="mt-1 text-sm">
+          {minutesToday} di {goal} minuti{minutesToday >= goal ? " — obiettivo raggiunto" : ""}
+        </p>
+        <div
+          className="mt-2 h-2 overflow-hidden rounded-full bg-rule"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={goal}
+          aria-valuenow={Math.min(minutesToday, goal)}
+          aria-label={`Obiettivo giornaliero: ${minutesToday} di ${goal} minuti`}
+        >
+          <div className="h-full rounded-full bg-pen" style={{ width: `${goalPct}%` }} />
+        </div>
+      </Panel>
 
       <Panel>
         <div className="flex items-center gap-2 text-pen">
