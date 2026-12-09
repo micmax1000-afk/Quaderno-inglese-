@@ -11,6 +11,7 @@ export type Settings = {
   speechRate: number;
   autoSpeak: boolean;
   theme: "paper" | "night";
+  dailyGoalMinutes: number;
 };
 
 export type Card = {
