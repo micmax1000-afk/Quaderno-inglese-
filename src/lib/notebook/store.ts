@@ -131,6 +131,42 @@ export const useNotebook = create<Notebook>((set, get) => ({
     set({ writings, stats: touch(get().stats, kind) });
     persist(get);
   },
+  logTutorErrors: (source, context, errors) => {
+    const clean = errors.filter((e) => e.original?.trim() && e.correction?.trim());
+    if (!clean.length) return;
+    const now = Date.now();
+    const existing = new Set(
+      get().errors.filter((e) => !e.done).map((e) => `${e.source}|${e.original.trim().toLowerCase()}|${e.correction.trim().toLowerCase()}`),
+    );
+    const seen = new Set<string>();
+    const entries: TutorErrorEntry[] = [];
+    for (const [index, error] of clean.entries()) {
+      const key = `${source}|${error.original.trim().toLowerCase()}|${error.correction.trim().toLowerCase()}`;
+      if (existing.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      entries.push({
+        id: `err-${now}-${index}-${Math.random().toString(36).slice(2, 8)}`,
+        at: now,
+        source,
+        original: error.original.trim(),
+        correction: error.correction.trim(),
+        rule: (error.rule || "").trim(),
+        context: (context || "").trim().slice(0, 160),
+        done: false,
+      });
+    }
+    if (!entries.length) return;
+    set({ errors: [...entries, ...get().errors].slice(0, 300) });
+    persist(get);
+  },
+  markErrorDone: (id, done) => {
+    set({ errors: get().errors.map((e) => (e.id === id ? { ...e, done } : e)) });
+    persist(get);
+  },
+  clearErrors: () => {
+    set({ errors: [] });
+    persist(get);
+  },
   setDraft: (promptId, text) => {
     set({ drafts: withDraft(get().drafts, promptId, text) });
     persist(get);
