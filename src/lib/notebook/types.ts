@@ -24,6 +24,7 @@ export type Card = {
   due: number;
   reps: number;
   lapses: number;
+  firstSeen?: number;
   source: "seed" | "user" | "saved";
 };
 
