@@ -5,6 +5,7 @@ import { useNotebook } from "@/lib/notebook/store";
 import { ask } from "@/lib/notebook/ask";
 import type { TutorError } from "@/lib/notebook/types";
 import { Panel, PrimaryButton, QuietButton } from "./ui";
+import { ProviderBadge } from "./provider-badge";
 
 type Line = {
   id: string;
@@ -17,6 +18,7 @@ type Line = {
 export function TalkScreen() {
   const settings = useNotebook((s) => s.settings);
   const record = useNotebook((s) => s.record);
+  const logTutorErrors = useNotebook((s) => s.logTutorErrors);
   const [packId, setPackId] = useState(DIALOGUES[0].id);
   const [beat, setBeat] = useState(0);
   const [lines, setLines] = useState<Line[]>([]);
@@ -114,6 +116,7 @@ export function TalkScreen() {
         it: result.translation,
         errors: result.errors,
       });
+      logTutorErrors("talk", text, result.errors);
     } catch {
       setNote("Tutor non raggiungibile. La scena guidata funziona anche senza rete.");
     } finally {
@@ -125,6 +128,7 @@ export function TalkScreen() {
     <div className="flex flex-col gap-4">
       <div>
         <h1 className="font-display text-3xl">Dialoghi</h1>
+        <ProviderBadge />
         <p className="text-sm text-muted">
           Scena guidata sempre disponibile. La chat libera parte solo se il tutor è acceso.
         </p>

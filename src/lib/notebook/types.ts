@@ -1,7 +1,7 @@
 export const LEVELS = ["A1", "A2", "B1", "B2"] as const;
 export type Level = (typeof LEVELS)[number];
 export type Grade = "again" | "hard" | "good" | "easy";
-export type Screen = "home" | "words" | "write" | "speak" | "talk" | "settings";
+export type Screen = "home" | "words" | "write" | "speak" | "talk" | "errors" | "settings";
 
 export const SCHEMA = 1;
 
@@ -11,6 +11,7 @@ export type Settings = {
   speechRate: number;
   autoSpeak: boolean;
   theme: "paper" | "night";
+  dailyGoalMinutes: number;
 };
 
 export type Card = {
@@ -54,9 +55,21 @@ export type Snapshot = {
   stats: Stats;
   writings: Writing[];
   drafts: Record<string, string>;
+  errors: TutorErrorEntry[];
 };
 
 export type TutorError = { original: string; correction: string; rule: string };
+
+export type TutorErrorEntry = {
+  id: string;
+  at: number;
+  source: "write" | "speak" | "talk";
+  original: string;
+  correction: string;
+  rule: string;
+  context: string;
+  done: boolean;
+};
 
 export type TutorResult = {
   ok: true;

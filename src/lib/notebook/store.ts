@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { loadSnapshot, migrateSnapshot, saveSnapshot, seedCards } from "./db";
 import { withDraft } from "./daily";
 import { dueCards, normalizeEn, schedule } from "./srs";
-import type { Card, Grade, Level, Screen, Settings, Snapshot, Stats } from "./types";
+import type { Card, Grade, Level, Screen, Settings, Snapshot, Stats, TutorError, TutorErrorEntry } from "./types";
 
 type Notebook = Snapshot & {
   ready: boolean;
@@ -14,6 +14,9 @@ type Notebook = Snapshot & {
   review: (id: string, grade: Grade) => void;
   addCard: (input: { en: string; it: string; example?: string; level: Level }) => boolean;
   record: (kind: "write" | "talk" | "speak", text?: { promptId: string; text: string; offlineScore: number }) => void;
+  logTutorErrors: (source: TutorErrorEntry["source"], context: string, errors: TutorError[]) => void;
+  markErrorDone: (id: string, done: boolean) => void;
+  clearErrors: () => void;
   setDraft: (promptId: string, text: string) => void;
   addMinutes: (minutes: number) => void;
   replaceAll: (raw: unknown) => string | null;
@@ -34,6 +37,7 @@ function persist(get: () => Notebook) {
       stats: state.stats,
       writings: state.writings,
       drafts: state.drafts,
+      errors: state.errors,
     });
   }, 80);
 }
@@ -125,6 +129,42 @@ export const useNotebook = create<Notebook>((set, get) => ({
         ].slice(0, 40)
       : get().writings;
     set({ writings, stats: touch(get().stats, kind) });
+    persist(get);
+  },
+  logTutorErrors: (source, context, errors) => {
+    const clean = errors.filter((e) => e.original?.trim() && e.correction?.trim());
+    if (!clean.length) return;
+    const now = Date.now();
+    const existing = new Set(
+      get().errors.filter((e) => !e.done).map((e) => `${e.source}|${e.original.trim().toLowerCase()}|${e.correction.trim().toLowerCase()}`),
+    );
+    const seen = new Set<string>();
+    const entries: TutorErrorEntry[] = [];
+    for (const [index, error] of clean.entries()) {
+      const key = `${source}|${error.original.trim().toLowerCase()}|${error.correction.trim().toLowerCase()}`;
+      if (existing.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      entries.push({
+        id: `err-${now}-${index}-${Math.random().toString(36).slice(2, 8)}`,
+        at: now,
+        source,
+        original: error.original.trim(),
+        correction: error.correction.trim(),
+        rule: (error.rule || "").trim(),
+        context: (context || "").trim().slice(0, 160),
+        done: false,
+      });
+    }
+    if (!entries.length) return;
+    set({ errors: [...entries, ...get().errors].slice(0, 300) });
+    persist(get);
+  },
+  markErrorDone: (id, done) => {
+    set({ errors: get().errors.map((e) => (e.id === id ? { ...e, done } : e)) });
+    persist(get);
+  },
+  clearErrors: () => {
+    set({ errors: [] });
     persist(get);
   },
   setDraft: (promptId, text) => {

@@ -8,6 +8,7 @@ import { ask } from "@/lib/notebook/ask";
 import type { Level, TutorResult } from "@/lib/notebook/types";
 import { LEVELS } from "@/lib/notebook/types";
 import { Chip, Panel, PrimaryButton, QuietButton } from "./ui";
+import { ProviderBadge } from "./provider-badge";
 
 export function WriteScreen() {
   const settings = useNotebook((s) => s.settings);
@@ -16,6 +17,7 @@ export function WriteScreen() {
   const drafts = useNotebook((s) => s.drafts);
   const setDraft = useNotebook((s) => s.setDraft);
   const addCard = useNotebook((s) => s.addCard);
+  const logTutorErrors = useNotebook((s) => s.logTutorErrors);
   const [index, setIndex] = useState(0);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -94,8 +96,10 @@ export function WriteScreen() {
         example: prompt.example,
         history: [],
       });
-      if (result.ok) setTutor(result);
-      else setTutorError(result.error);
+      if (result.ok) {
+        setTutor(result);
+        logTutorErrors("write", body, result.errors);
+      } else setTutorError(result.error);
     } catch {
       setTutorError("Non riesco a raggiungere il tutor. Il voto offline resta valido.");
     } finally {
@@ -120,6 +124,7 @@ export function WriteScreen() {
     <div className="flex flex-col gap-4">
       <div>
         <h1 className="font-display text-3xl">Scrivi</h1>
+        <ProviderBadge />
         <p className="text-sm text-muted">Prima il voto sul dispositivo, poi il tutor se lo vuoi.</p>
       </div>
       <div className="flex gap-2">

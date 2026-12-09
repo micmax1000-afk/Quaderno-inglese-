@@ -6,6 +6,7 @@ import { isNewLimitReached, newAllowance, todaysCards } from "@/lib/notebook/dai
 import { useNotebook } from "@/lib/notebook/store";
 import { activeAiLabel, generateWords } from "@/lib/notebook/nvidia";
 import { Chip, Panel, PrimaryButton, QuietButton } from "./ui";
+import { ProviderBadge } from "./provider-badge";
 
 type BrowseStatus = "all" | "new" | "due" | "learned";
 
@@ -111,6 +112,7 @@ export function WordsScreen() {
       <div className="flex items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl">Parole</h1>
+          <ProviderBadge />
           <p className="text-sm text-muted">
             {due.length} in scadenza · {allowance} nuove oggi
           </p>

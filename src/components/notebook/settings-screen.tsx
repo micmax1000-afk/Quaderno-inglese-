@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { LEVELS, type Level } from "@/lib/notebook/types";
-import { readApiKey, readNvidiaKey, readNvidiaModel, readOpenRouterModel, readTutorApi, writeApiKey, writeNvidiaKey, writeNvidiaModel, writeOpenRouterModel, writeTutorApi, type TutorApi } from "@/lib/notebook/api-key";
+import { NVIDIA_MODEL_PRESETS, OPENROUTER_MODEL_PRESETS, readApiKey, readNvidiaKey, readNvidiaModel, readOpenRouterModel, readTutorApi, writeApiKey, writeNvidiaKey, writeNvidiaModel, writeOpenRouterModel, writeTutorApi, type TutorApi } from "@/lib/notebook/api-key";
 import { useNotebook } from "@/lib/notebook/store";
+import { testProviderConnection } from "@/lib/notebook/nvidia";
 import { Chip, Panel, QuietButton } from "./ui";
 
 export function SettingsScreen() {
@@ -9,6 +10,8 @@ export function SettingsScreen() {
   const stats = useNotebook((s) => s.stats);
   const cards = useNotebook((s) => s.cards);
   const writings = useNotebook((s) => s.writings);
+  const errors = useNotebook((s) => s.errors);
+  const drafts = useNotebook((s) => s.drafts);
   const patchSettings = useNotebook((s) => s.patchSettings);
   const replaceAll = useNotebook((s) => s.replaceAll);
   const reset = useNotebook((s) => s.reset);
@@ -24,6 +27,8 @@ export function SettingsScreen() {
   const [nvModel, setNvModel] = useState("");
   const [nvNote, setNvNote] = useState("");
   const [tutorApi, setTutorApi] = useState<TutorApi>("nvidia");
+  const [testingOr, setTestingOr] = useState(false);
+  const [testingNv, setTestingNv] = useState(false);
 
   useEffect(() => {
     setApiSaved(Boolean(readApiKey()));
@@ -50,6 +55,13 @@ export function SettingsScreen() {
       cards,
       stats,
       writings,
+      errors,
+      drafts,
+      provider: {
+        tutorApi: readTutorApi(),
+        openRouterModel: readOpenRouterModel(),
+        nvidiaModel: readNvidiaModel(),
+      },
       exportedAt: new Date().toISOString(),
     };
     download("quaderno.json", JSON.stringify(payload, null, 2), "application/json");
@@ -68,6 +80,21 @@ export function SettingsScreen() {
     try {
       const raw = JSON.parse(await file.text()) as unknown;
       const error = replaceAll(raw);
+      if (!error && raw && typeof raw === "object") {
+        const provider = (raw as { provider?: { tutorApi?: unknown; openRouterModel?: unknown; nvidiaModel?: unknown } }).provider;
+        if (provider?.tutorApi === "nvidia" || provider?.tutorApi === "openrouter") {
+          writeTutorApi(provider.tutorApi);
+          setTutorApi(provider.tutorApi);
+        }
+        if (typeof provider?.openRouterModel === "string" && provider.openRouterModel.trim()) {
+          writeOpenRouterModel(provider.openRouterModel);
+          setApiModel(provider.openRouterModel);
+        }
+        if (typeof provider?.nvidiaModel === "string" && provider.nvidiaModel.trim()) {
+          writeNvidiaModel(provider.nvidiaModel);
+          setNvModel(provider.nvidiaModel);
+        }
+      }
       setMessage(error ?? "Quaderno importato.");
     } catch {
       setMessage("Questo file non è un JSON del quaderno.");
@@ -148,11 +175,24 @@ export function SettingsScreen() {
             type="text"
             autoComplete="off"
             value={apiModel}
-            placeholder="meta-llama/llama-3.3-70b-instruct"
+            placeholder="google/gemini-2.5-flash-lite"
+            list="openrouter-model-presets"
             onChange={(event) => setApiModel(event.target.value)}
             className="h-12 rounded-2xl border border-rule bg-paper px-3"
           />
+          <datalist id="openrouter-model-presets">
+            {OPENROUTER_MODEL_PRESETS.map((model) => (
+              <option key={model} value={model} />
+            ))}
+          </datalist>
         </label>
+        <div className="flex flex-wrap gap-2" aria-label="Modelli consigliati OpenRouter">
+          {OPENROUTER_MODEL_PRESETS.map((model) => (
+            <Chip key={model} active={apiModel === model} onClick={() => setApiModel(model)}>
+              {model}
+            </Chip>
+          ))}
+        </div>
         <div className="flex gap-2">
           <QuietButton
             onClick={() => {
@@ -170,6 +210,23 @@ export function SettingsScreen() {
             }}
           >
             Salva OpenRouter
+          </QuietButton>
+          <QuietButton
+            disabled={testingOr}
+            onClick={async () => {
+              setTestingOr(true);
+              setApiNote("Provo la connessione OpenRouter…");
+              try {
+                await testProviderConnection("openrouter");
+                setApiNote("Connessione OpenRouter riuscita. Chiave e modello rispondono.");
+              } catch (error) {
+                setApiNote(error instanceof Error ? error.message : "Connessione OpenRouter non riuscita.");
+              } finally {
+                setTestingOr(false);
+              }
+            }}
+          >
+            {testingOr ? "Provo…" : "Prova connessione"}
           </QuietButton>
           {apiSaved ? (
             <QuietButton
@@ -191,7 +248,7 @@ export function SettingsScreen() {
         <h2 className="text-xl">API NVIDIA</h2>
         <p className="text-sm text-muted">
           La chiave di build.nvidia.com serve al tutor, alle parole e alle frasi quando il provider attivo è NVIDIA. Resta su questo dispositivo.
-          Il modello predefinito è meta/llama-3.3-70b-instruct.
+          Il modello predefinito è nvidia/nemotron-3-ultra-550b-a55b.
         </p>
         <label className="flex flex-col gap-2 text-sm">
           <span className="font-semibold">{nvSaved ? "Sostituisci la chiave NVIDIA" : "Chiave NVIDIA"}</span>
@@ -209,10 +266,23 @@ export function SettingsScreen() {
           <input
             value={nvModel}
             onChange={(event) => setNvModel(event.target.value)}
+            list="nvidia-model-presets"
             aria-label="Modello NVIDIA"
             className="h-12 rounded-2xl border border-rule bg-paper px-3"
           />
+          <datalist id="nvidia-model-presets">
+            {NVIDIA_MODEL_PRESETS.map((model) => (
+              <option key={model} value={model} />
+            ))}
+          </datalist>
         </label>
+        <div className="flex flex-wrap gap-2" aria-label="Modelli consigliati NVIDIA">
+          {NVIDIA_MODEL_PRESETS.map((model) => (
+            <Chip key={model} active={nvModel === model} onClick={() => setNvModel(model)}>
+              {model}
+            </Chip>
+          ))}
+        </div>
         <div className="flex gap-2">
           <QuietButton
             onClick={() => {
@@ -229,6 +299,23 @@ export function SettingsScreen() {
             }}
           >
             Salva NVIDIA
+          </QuietButton>
+          <QuietButton
+            disabled={testingNv}
+            onClick={async () => {
+              setTestingNv(true);
+              setNvNote("Provo la connessione NVIDIA…");
+              try {
+                await testProviderConnection("nvidia");
+                setNvNote("Connessione NVIDIA riuscita. Chiave e modello rispondono.");
+              } catch (error) {
+                setNvNote(error instanceof Error ? error.message : "Connessione NVIDIA non riuscita.");
+              } finally {
+                setTestingNv(false);
+              }
+            }}
+          >
+            {testingNv ? "Provo…" : "Prova connessione"}
           </QuietButton>
           {nvSaved ? (
             <QuietButton
@@ -270,6 +357,18 @@ export function SettingsScreen() {
             value={settings.speechRate}
             aria-label="Velocità della voce"
             onChange={(event) => patchSettings({ speechRate: Number(event.target.value) })}
+          />
+        </label>
+        <label className="flex flex-col gap-2 text-sm">
+          <span className="font-semibold">Obiettivo giornaliero · {settings.dailyGoalMinutes} minuti</span>
+          <input
+            type="range"
+            min={5}
+            max={60}
+            step={5}
+            value={settings.dailyGoalMinutes}
+            aria-label="Obiettivo giornaliero in minuti"
+            onChange={(event) => patchSettings({ dailyGoalMinutes: Number(event.target.value) })}
           />
         </label>
         <button
