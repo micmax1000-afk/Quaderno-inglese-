@@ -1,5 +1,5 @@
 import { SEED_WORDS } from "./content";
-import type { Card, Level, Settings, Snapshot, Stats, Writing } from "./types";
+import type { Card, Level, Settings, Snapshot, Stats, TutorErrorEntry, Writing } from "./types";
 import { SCHEMA } from "./types";
 
 const DB_NAME = "quaderno";
@@ -55,6 +55,7 @@ export function freshSnapshot(now = Date.now()): Snapshot {
     stats: emptyStats(),
     writings: [],
     drafts: {},
+    errors: [],
   };
 }
 
@@ -119,6 +120,27 @@ export function migrateSnapshot(raw: unknown, now = Date.now()): Snapshot {
   for (const [key, value] of Object.entries(draftsIn)) {
     if (typeof value === "string" && value.trim()) drafts[key] = value;
   }
+  const errors = Array.isArray(data.errors)
+    ? data.errors.filter((item): item is TutorErrorEntry => {
+        if (!item || typeof item !== "object") return false;
+        const e = item as TutorErrorEntry;
+        return (
+          typeof e.id === "string" &&
+          typeof e.original === "string" &&
+          typeof e.correction === "string" &&
+          (e.source === "write" || e.source === "speak" || e.source === "talk")
+        );
+      }).map((e) => ({
+        id: e.id,
+        at: typeof e.at === "number" ? e.at : 0,
+        source: e.source,
+        original: e.original,
+        correction: e.correction,
+        rule: typeof e.rule === "string" ? e.rule : "",
+        context: typeof e.context === "string" ? e.context : "",
+        done: e.done === true,
+      })).slice(0, 300)
+    : [];
   return {
     schema: SCHEMA,
     settings,
@@ -126,6 +148,7 @@ export function migrateSnapshot(raw: unknown, now = Date.now()): Snapshot {
     stats,
     writings: writings.slice(0, 40),
     drafts,
+    errors,
   };
 }
 
