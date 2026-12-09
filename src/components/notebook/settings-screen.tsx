@@ -244,6 +244,10 @@ export function SettingsScreen() {
           ) : null}
         </div>
         {nvNote ? <p className="text-sm">{nvNote}</p> : null}
+      </Panel>
+
+      <Panel className="flex flex-col gap-3">
+        <h2 className="text-xl">Tutor e voce</h2>
         <button
           type="button"
           role="switch"
