@@ -6,7 +6,7 @@ export function schedule(card: Card, grade: Grade, now = Date.now()): Card {
   let ease = card.ease || 2.5;
   let interval = card.interval || 0;
   let reps = card.reps || 0;
-  let lapses = card.lapses || 0;
+  const lapses = card.lapses || 0;
 
   if (grade === "again") {
     return {
