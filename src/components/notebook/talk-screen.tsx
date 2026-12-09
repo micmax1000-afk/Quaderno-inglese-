@@ -17,6 +17,7 @@ type Line = {
 export function TalkScreen() {
   const settings = useNotebook((s) => s.settings);
   const record = useNotebook((s) => s.record);
+  const logTutorErrors = useNotebook((s) => s.logTutorErrors);
   const [packId, setPackId] = useState(DIALOGUES[0].id);
   const [beat, setBeat] = useState(0);
   const [lines, setLines] = useState<Line[]>([]);
@@ -114,6 +115,7 @@ export function TalkScreen() {
         it: result.translation,
         errors: result.errors,
       });
+      logTutorErrors("talk", text, result.errors);
     } catch {
       setNote("Tutor non raggiungibile. La scena guidata funziona anche senza rete.");
     } finally {
