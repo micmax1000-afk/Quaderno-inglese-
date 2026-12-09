@@ -5,6 +5,7 @@ import { useNotebook } from "@/lib/notebook/store";
 import { ask } from "@/lib/notebook/ask";
 import type { TutorError } from "@/lib/notebook/types";
 import { Panel, PrimaryButton, QuietButton } from "./ui";
+import { ProviderBadge } from "./provider-badge";
 
 type Line = {
   id: string;
@@ -127,6 +128,7 @@ export function TalkScreen() {
     <div className="flex flex-col gap-4">
       <div>
         <h1 className="font-display text-3xl">Dialoghi</h1>
+        <ProviderBadge />
         <p className="text-sm text-muted">
           Scena guidata sempre disponibile. La chat libera parte solo se il tutor è acceso.
         </p>
