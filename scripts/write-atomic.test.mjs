@@ -164,7 +164,15 @@ test("cli: relative paths follow the script's root, not the caller's cwd", () =>
   assert.equal(existsSync(join(root, "public/og.jpg")), false);
 });
 
-test("every hand-over the og skill prints is one this script accepts", () => {
+// `.grok/skills/og/` è una cartella locale ignorata da git (.gitignore): in
+// CI non esiste. Il test di coerenza con la prosa della skill gira solo dove
+// la cartella è presente.
+const SKILL_PRESENT = existsSync(join(TEMPLATE_ROOT, ".grok/skills/og/SKILL.md"));
+
+test(
+  "every hand-over the og skill prints is one this script accepts",
+  { skip: !SKILL_PRESENT && ".grok/skills/og è locale (gitignored), assente in CI" },
+  () => {
   // The card and banner recipes live in the skill's references/, not SKILL.md.
   const skillDir = join(TEMPLATE_ROOT, ".grok/skills/og");
   const docs = [
