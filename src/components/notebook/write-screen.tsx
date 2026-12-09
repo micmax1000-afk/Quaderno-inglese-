@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { promptsFor, type WritePrompt } from "@/lib/notebook/content";
 import { generatePrompt } from "@/lib/notebook/nvidia";
 import { offlineWrite } from "@/lib/notebook/score";
 import { useNotebook } from "@/lib/notebook/store";
+import { readDraft } from "@/lib/notebook/daily";
 import { ask } from "@/lib/notebook/ask";
 import type { Level, TutorResult } from "@/lib/notebook/types";
 import { LEVELS } from "@/lib/notebook/types";
@@ -12,6 +13,8 @@ export function WriteScreen() {
   const settings = useNotebook((s) => s.settings);
   const patchSettings = useNotebook((s) => s.patchSettings);
   const record = useNotebook((s) => s.record);
+  const drafts = useNotebook((s) => s.drafts);
+  const setDraft = useNotebook((s) => s.setDraft);
   const addCard = useNotebook((s) => s.addCard);
   const [index, setIndex] = useState(0);
   const [text, setText] = useState("");
@@ -25,6 +28,22 @@ export function WriteScreen() {
 
   const prompts = useMemo(() => promptsFor(settings.level), [settings.level]);
   const prompt = custom ?? prompts[index] ?? prompts[0];
+  const promptId = prompt?.id ?? "";
+  const loadedFor = useRef("");
+
+  // Ripristina la bozza salvata per questo tema (una volta per tema).
+  useEffect(() => {
+    if (!promptId || loadedFor.current === promptId) return;
+    loadedFor.current = promptId;
+    const saved = readDraft(drafts, promptId);
+    if (saved) setText(saved);
+  }, [promptId, drafts]);
+
+  // Salva la bozza a ogni modifica, così non si perde chiudendo l'app.
+  useEffect(() => {
+    if (!promptId || loadedFor.current !== promptId) return;
+    setDraft(promptId, text);
+  }, [promptId, text, setDraft]);
 
   function changeLevel(level: Level) {
     patchSettings({ level });
@@ -47,6 +66,7 @@ export function WriteScreen() {
       const next = await generatePrompt(settings.level);
       setCustom(next);
       setText("");
+      loadedFor.current = next.id;
       clearResult();
     } catch (error) {
       setTutorError(error instanceof Error ? error.message : "NVIDIA non risponde.");
