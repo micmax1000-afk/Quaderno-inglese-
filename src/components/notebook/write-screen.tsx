@@ -16,6 +16,7 @@ export function WriteScreen() {
   const drafts = useNotebook((s) => s.drafts);
   const setDraft = useNotebook((s) => s.setDraft);
   const addCard = useNotebook((s) => s.addCard);
+  const logTutorErrors = useNotebook((s) => s.logTutorErrors);
   const [index, setIndex] = useState(0);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -94,8 +95,10 @@ export function WriteScreen() {
         example: prompt.example,
         history: [],
       });
-      if (result.ok) setTutor(result);
-      else setTutorError(result.error);
+      if (result.ok) {
+        setTutor(result);
+        logTutorErrors("write", body, result.errors);
+      } else setTutorError(result.error);
     } catch {
       setTutorError("Non riesco a raggiungere il tutor. Il voto offline resta valido.");
     } finally {
