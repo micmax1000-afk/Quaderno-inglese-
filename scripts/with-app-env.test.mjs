@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -59,8 +59,25 @@ test("an explicit process-env override wins over the file", () => {
   assert.equal(merged.PATH, "/usr/bin");
 });
 
-test("the template ships auth off", () => {
-  assert.deepEqual(readAppEnv(projectRoot()), { VITE_AUTH_ENABLED: "false" });
+// `.grok/app-env.json` è un file locale ignorato da git (.gitignore): in CI
+// non esiste. Il test sul root reale gira solo dove il file è presente;
+// altrove lo stesso contenuto viene verificato su un workspace temporaneo.
+const APP_ENV_PRESENT = existsSync(join(projectRoot(), APP_ENV_REL_PATH));
+
+// I test che leggono il root reale sono saltati in CI (file .grok/ locale
+// assente su GitHub); le varianti su workspace temporaneo coprono lo stesso
+// comportamento.
+test(
+  "the template ships auth off",
+  { skip: !APP_ENV_PRESENT && ".grok/app-env.json è locale (gitignored), assente in CI" },
+  () => {
+    assert.deepEqual(readAppEnv(projectRoot()), { VITE_AUTH_ENABLED: "false" });
+  },
+);
+
+test("a workspace carrying the shipped app-env reads auth off", () => {
+  const root = makeWorkspace('{"VITE_AUTH_ENABLED":"false"}');
+  assert.deepEqual(readAppEnv(root), { VITE_AUTH_ENABLED: "false" });
 });
 
 test("vite loadEnv resolves the wrapped value", () => {
@@ -74,8 +91,15 @@ test("vite loadEnv resolves the wrapped value", () => {
 });
 
 test("the wrapped command runs with the app env applied", async () => {
+  // The wrapper resolves the app env from its own root, so pointing it at the
+  // real workspace depends on the gitignored `.grok/app-env.json`. Run the
+  // same check against a temp workspace carrying that file instead.
+  const root = makeWorkspace('{"VITE_AUTH_ENABLED":"false"}');
+  mkdirSync(join(root, "scripts"), { recursive: true });
+  copyFileSync(WRAPPER, join(root, "scripts/with-app-env.mjs"));
+  const wrapper = join(root, "scripts/with-app-env.mjs");
   const { stdout } = await execFileAsync(process.execPath, [
-    WRAPPER,
+    wrapper,
     process.execPath,
     "-e",
     PRINT_FLAG,
@@ -116,8 +140,13 @@ test("a signal-killed command is never reported as success", async () => {
 test("the CLI still runs when invoked through a symlinked path", async () => {
   // node realpaths import.meta.url but not process.argv[1], so a raw comparison
   // turns the wrapper into a no-op that exits 0 without starting anything.
+  // The symlinked tree is a temp workspace carrying `.grok/app-env.json`, so
+  // the check does not depend on the gitignored local file.
+  const root = makeWorkspace('{"VITE_AUTH_ENABLED":"false"}');
+  mkdirSync(join(root, "scripts"), { recursive: true });
+  copyFileSync(WRAPPER, join(root, "scripts/with-app-env.mjs"));
   const link = join(mkdtempSync(join(tmpdir(), "app-env-link-")), "scripts");
-  symlinkSync(join(projectRoot(), "scripts"), link);
+  symlinkSync(join(root, "scripts"), link);
   const { stdout } = await execFileAsync(process.execPath, [
     join(link, "with-app-env.mjs"),
     process.execPath,

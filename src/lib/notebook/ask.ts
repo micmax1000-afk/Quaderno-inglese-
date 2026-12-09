@@ -1,5 +1,5 @@
 import type { Level, TutorError, TutorResponse } from "./types";
-import { readApiKey, readTutorApi } from "./api-key";
+import { readApiKey, readOpenRouterModel, readTutorApi } from "./api-key";
 import { nvidiaText } from "./nvidia";
 
 export type AskInput = {
@@ -91,22 +91,23 @@ function fromText(text: string): TutorResponse {
   }
 }
 
-async function askXai(input: AskInput): Promise<TutorResponse> {
+async function askOpenRouter(input: AskInput): Promise<TutorResponse> {
   const apiKey = readApiKey();
   if (!apiKey) {
-    return { ok: false, error: "Il tutor usa xAI. Incolla la chiave in Impostazioni." };
+    return { ok: false, error: "Il tutor usa OpenRouter. Incolla la chiave in Impostazioni." };
   }
   const { system, user } = prompt(input);
   let res: Response;
   try {
-    res = await fetch("https://api.x.ai/v1/chat/completions", {
+    res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
+        "X-Title": "Quaderno",
       },
       body: JSON.stringify({
-        model: "grok-4.5",
+        model: readOpenRouterModel(),
         temperature: 0.3,
         max_tokens: 700,
         messages: [
@@ -116,14 +117,14 @@ async function askXai(input: AskInput): Promise<TutorResponse> {
       }),
     });
   } catch {
-    return { ok: false, error: "Non riesco a raggiungere xAI da questo telefono." };
+    return { ok: false, error: "Non riesco a raggiungere OpenRouter da questo telefono." };
   }
-  if (res.status === 401) return { ok: false, error: "La chiave xAI non è valida." };
-  if (res.status === 429) return { ok: false, error: "Limite della chiave xAI raggiunto. Riprova tra poco." };
-  if (!res.ok) return { ok: false, error: "xAI non è disponibile adesso." };
+  if (res.status === 401 || res.status === 403) return { ok: false, error: "La chiave OpenRouter non è valida." };
+  if (res.status === 429) return { ok: false, error: "Limite della chiave OpenRouter raggiunto. Riprova tra poco." };
+  if (!res.ok) return { ok: false, error: "OpenRouter non è disponibile adesso." };
   const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   const text = body.choices?.[0]?.message?.content ?? "";
-  if (!text.trim()) return { ok: false, error: "Risposta vuota da xAI." };
+  if (!text.trim()) return { ok: false, error: "Risposta vuota da OpenRouter." };
   return fromText(text);
 }
 
@@ -138,6 +139,6 @@ async function askNvidia(input: AskInput): Promise<TutorResponse> {
 }
 
 export async function ask(input: AskInput): Promise<TutorResponse> {
-  if (readTutorApi() === "xai") return askXai(input);
+  if (readTutorApi() === "openrouter") return askOpenRouter(input);
   return askNvidia(input);
 }

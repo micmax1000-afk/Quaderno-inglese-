@@ -1,11 +1,13 @@
-const XAI_KEY = "quaderno.xai";
+const OPENROUTER_KEY = "quaderno.openrouter";
+const OPENROUTER_MODEL = "quaderno.openrouter.model";
 const NVIDIA_KEY = "quaderno.nvidia";
 const NVIDIA_MODEL = "quaderno.nvidia.model";
 const TUTOR_API = "quaderno.tutor";
 
+export const DEFAULT_OPENROUTER_MODEL = "meta-llama/llama-3.3-70b-instruct";
 export const DEFAULT_NVIDIA_MODEL = "meta/llama-3.3-70b-instruct";
 
-export type TutorApi = "nvidia" | "xai";
+export type TutorApi = "nvidia" | "openrouter";
 
 function read(key: string) {
   if (typeof window === "undefined") return "";
@@ -23,11 +25,27 @@ function write(key: string, value: string) {
 }
 
 export function readApiKey() {
-  return read(XAI_KEY);
+  return read(OPENROUTER_KEY);
 }
 
 export function writeApiKey(value: string) {
-  write(XAI_KEY, value);
+  write(OPENROUTER_KEY, value);
+}
+
+export function readOpenRouterKey() {
+  return read(OPENROUTER_KEY);
+}
+
+export function writeOpenRouterKey(value: string) {
+  write(OPENROUTER_KEY, value);
+}
+
+export function readOpenRouterModel() {
+  return read(OPENROUTER_MODEL) || DEFAULT_OPENROUTER_MODEL;
+}
+
+export function writeOpenRouterModel(value: string) {
+  write(OPENROUTER_MODEL, value);
 }
 
 export function readNvidiaKey() {
@@ -48,9 +66,10 @@ export function writeNvidiaModel(value: string) {
 
 export function readTutorApi(): TutorApi {
   const saved = read(TUTOR_API);
-  if (saved === "nvidia" || saved === "xai") return saved;
+  if (saved === "nvidia" || saved === "openrouter") return saved;
+  // Vecchie preferenze xAI: Grok è stato rimosso, si ricade su OpenRouter/NVIDIA.
   if (read(NVIDIA_KEY)) return "nvidia";
-  if (read(XAI_KEY)) return "xai";
+  if (read(OPENROUTER_KEY)) return "openrouter";
   return "nvidia";
 }
 

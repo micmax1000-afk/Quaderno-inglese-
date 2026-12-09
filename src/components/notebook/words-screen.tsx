@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Plus, Volume2 } from "lucide-react";
 import { LEVELS, type Grade, type Level } from "@/lib/notebook/types";
 import { audioFailure, speakEnglish } from "@/lib/notebook/speech";
-import { dueCards } from "@/lib/notebook/srs";
+import { isNewLimitReached, newAllowance, todaysCards } from "@/lib/notebook/daily";
 import { useNotebook } from "@/lib/notebook/store";
 import { generateWords } from "@/lib/notebook/nvidia";
 import { Chip, Panel, PrimaryButton, QuietButton } from "./ui";
@@ -57,8 +57,10 @@ export function WordsScreen() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
 
-  const due = useMemo(() => dueCards(cards), [cards]);
+  const due = useMemo(() => todaysCards(cards, settings.level), [cards, settings.level]);
   const card = due[0];
+  const allowance = newAllowance(cards, settings.level);
+  const newLimit = isNewLimitReached(cards, settings.level);
   const capped = sessionReviews >= 8 && due.length > 0 && !keepGoing;
 
   function grade(value: Grade) {
@@ -109,7 +111,9 @@ export function WordsScreen() {
       <div className="flex items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl">Parole</h1>
-          <p className="text-sm text-muted">{due.length} in scadenza</p>
+          <p className="text-sm text-muted">
+            {due.length} in scadenza · {allowance} nuove oggi
+          </p>
         </div>
         <QuietButton className="w-auto" onClick={() => setBrowse((v) => !v)}>
           {browse ? "Ripassa" : "Mazzo"}
@@ -224,7 +228,11 @@ export function WordsScreen() {
       ) : (
         <Panel>
           <h2 className="text-2xl">Niente in scadenza</h2>
-          <p className="mt-2 text-muted">Aggiungi una parola che vuoi rivedere, oppure torna più tardi.</p>
+          <p className="mt-2 text-muted">
+            {newLimit
+              ? "Hai già visto le parole nuove di oggi: quelle che restano nel mazzo arrivano domani. Puoi comunque rivedere le carte già iniziate."
+              : "Aggiungi una parola che vuoi rivedere, oppure torna più tardi."}
+          </p>
         </Panel>
       )}
 

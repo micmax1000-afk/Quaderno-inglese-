@@ -1,6 +1,7 @@
 import type { Level } from "./types";
 import type { ListenItem, WritePrompt } from "./content";
-import { readNvidiaKey, readNvidiaModel } from "./api-key";
+import { readNvidiaKey, readNvidiaModel, readOpenRouterKey, readTutorApi } from "./api-key";
+import { openRouterText } from "./openrouter";
 
 const URL = "https://integrate.api.nvidia.com/v1/chat/completions";
 
@@ -19,11 +20,20 @@ function extractJson(raw: string): Record<string, unknown> {
     const start = text.indexOf("{");
     const end = text.lastIndexOf("}");
     if (start >= 0 && end > start) return JSON.parse(text.slice(start, end + 1)) as Record<string, unknown>;
-    throw new Error("Non riesco a leggere la risposta di NVIDIA.");
+    throw new Error("Non riesco a leggere la risposta del tutor.");
   }
 }
 
 async function complete(system: string, user: string) {
+  if (readTutorApi() === "openrouter" && readOpenRouterKey()) {
+    try {
+      const text = await openRouterText(system, user, 0.7);
+      return extractJson(text);
+    } catch {
+      // Fallback NVIDIA se OpenRouter non risponde e la chiave NVIDIA è salvata.
+      if (!readNvidiaKey()) throw new Error("OpenRouter non risponde e non c'è una chiave NVIDIA salvata.");
+    }
+  }
   const text = await nvidiaText(system, user, 0.7);
   return extractJson(text);
 }
@@ -134,6 +144,6 @@ export async function generatePrompt(level: Level): Promise<WritePrompt> {
     keywords: keywords.slice(0, 5),
     example: clip(String(data.example ?? ""), 400),
   };
-  if (!prompt.promptIt || !prompt.example) throw new Error("Il tema arrivato da NVIDIA è incompleto.");
+  if (!prompt.promptIt || !prompt.example) throw new Error("Il tema arrivato dal tutor è incompleto.");
   return prompt;
 }

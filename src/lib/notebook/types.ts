@@ -24,6 +24,7 @@ export type Card = {
   due: number;
   reps: number;
   lapses: number;
+  firstSeen?: number;
   source: "seed" | "user" | "saved";
 };
 
@@ -52,6 +53,7 @@ export type Snapshot = {
   cards: Card[];
   stats: Stats;
   writings: Writing[];
+  drafts: Record<string, string>;
 };
 
 export type TutorError = { original: string; correction: string; rule: string };

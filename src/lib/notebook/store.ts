@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { loadSnapshot, migrateSnapshot, saveSnapshot, seedCards } from "./db";
+import { withDraft } from "./daily";
 import { dueCards, normalizeEn, schedule } from "./srs";
 import type { Card, Grade, Level, Screen, Settings, Snapshot, Stats } from "./types";
 
@@ -13,6 +14,7 @@ type Notebook = Snapshot & {
   review: (id: string, grade: Grade) => void;
   addCard: (input: { en: string; it: string; example?: string; level: Level }) => boolean;
   record: (kind: "write" | "talk" | "speak", text?: { promptId: string; text: string; offlineScore: number }) => void;
+  setDraft: (promptId: string, text: string) => void;
   addMinutes: (minutes: number) => void;
   replaceAll: (raw: unknown) => string | null;
   reset: () => void;
@@ -31,6 +33,7 @@ function persist(get: () => Notebook) {
       cards: state.cards,
       stats: state.stats,
       writings: state.writings,
+      drafts: state.drafts,
     });
   }, 80);
 }
@@ -122,6 +125,10 @@ export const useNotebook = create<Notebook>((set, get) => ({
         ].slice(0, 40)
       : get().writings;
     set({ writings, stats: touch(get().stats, kind) });
+    persist(get);
+  },
+  setDraft: (promptId, text) => {
+    set({ drafts: withDraft(get().drafts, promptId, text) });
     persist(get);
   },
   addMinutes: (minutes) => {
