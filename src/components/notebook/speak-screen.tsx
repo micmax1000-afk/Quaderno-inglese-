@@ -169,7 +169,7 @@ export function SpeakScreen() {
         </Panel>
       ) : null}
       <PrimaryButton onClick={() => void evaluate()} disabled={busy}>
-        {busy ? "Valuto…" : "Chiedi al tutor"}
+        {busy ? "Valuto…" : "Chiedi a Tutor"}
       </PrimaryButton>
       {tutorError ? <p className="text-sm text-pen">{tutorError}</p> : null}
       {tutor ? (
