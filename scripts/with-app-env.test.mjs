@@ -64,6 +64,9 @@ test("an explicit process-env override wins over the file", () => {
 // altrove lo stesso contenuto viene verificato su un workspace temporaneo.
 const APP_ENV_PRESENT = existsSync(join(projectRoot(), APP_ENV_REL_PATH));
 
+// I test che leggono il root reale sono saltati in CI (file .grok/ locale
+// assente su GitHub); le varianti su workspace temporaneo coprono lo stesso
+// comportamento.
 test(
   "the template ships auth off",
   { skip: !APP_ENV_PRESENT && ".grok/app-env.json è locale (gitignored), assente in CI" },
