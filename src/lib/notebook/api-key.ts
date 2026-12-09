@@ -7,6 +7,20 @@ const TUTOR_API = "quaderno.tutor";
 export const DEFAULT_OPENROUTER_MODEL = "meta-llama/llama-3.3-70b-instruct";
 export const DEFAULT_NVIDIA_MODEL = "meta/llama-3.3-70b-instruct";
 
+export const OPENROUTER_MODEL_PRESETS = [
+  "meta-llama/llama-3.3-70b-instruct",
+  "meta-llama/llama-3.1-8b-instruct",
+  "openai/gpt-4o-mini",
+  "google/gemini-2.0-flash-001",
+] as const;
+
+export const NVIDIA_MODEL_PRESETS = [
+  "meta/llama-3.3-70b-instruct",
+  "meta/llama-3.1-8b-instruct",
+  "mistralai/mistral-large-2-instruct",
+  "microsoft/phi-3-mini-128k-instruct",
+] as const;
+
 export type TutorApi = "nvidia" | "openrouter";
 
 function read(key: string) {
