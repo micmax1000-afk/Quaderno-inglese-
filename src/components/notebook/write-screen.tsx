@@ -8,6 +8,7 @@ import { ask } from "@/lib/notebook/ask";
 import type { Level, TutorResult } from "@/lib/notebook/types";
 import { LEVELS } from "@/lib/notebook/types";
 import { Chip, Panel, PrimaryButton, QuietButton } from "./ui";
+import { ProviderBadge } from "./provider-badge";
 
 export function WriteScreen() {
   const settings = useNotebook((s) => s.settings);
@@ -123,6 +124,7 @@ export function WriteScreen() {
     <div className="flex flex-col gap-4">
       <div>
         <h1 className="font-display text-3xl">Scrivi</h1>
+        <ProviderBadge />
         <p className="text-sm text-muted">Prima il voto sul dispositivo, poi il tutor se lo vuoi.</p>
       </div>
       <div className="flex gap-2">
