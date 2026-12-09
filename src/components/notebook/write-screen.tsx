@@ -36,7 +36,7 @@ export function WriteScreen() {
     if (!promptId || loadedFor.current === promptId) return;
     loadedFor.current = promptId;
     const saved = readDraft(drafts, promptId);
-    if (saved) setText(saved);
+    setText(saved);
   }, [promptId, drafts]);
 
   // Salva la bozza a ogni modifica, così non si perde chiudendo l'app.
@@ -166,7 +166,10 @@ export function WriteScreen() {
         <span className="text-sm font-semibold">Il tuo testo</span>
         <textarea
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            setText(event.target.value);
+            if (promptId) setDraft(promptId, event.target.value);
+          }}
           rows={6}
           maxLength={1200}
           placeholder="Scrivi in inglese…"
