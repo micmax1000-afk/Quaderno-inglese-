@@ -172,7 +172,7 @@ export function WriteScreen() {
         />
       </label>
       <PrimaryButton onClick={() => void correct()} disabled={busy}>
-        {busy ? "Il tutor sta leggendo…" : "Correggi"}
+        {busy ? "Il tutor sta leggendo…" : "Chiedi a Tutor"}
       </PrimaryButton>
       {tutorError ? (
         <p className="text-sm text-pen" role="status">
