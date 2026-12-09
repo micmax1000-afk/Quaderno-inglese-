@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { LEVELS, type Level } from "@/lib/notebook/types";
 import { readApiKey, readNvidiaKey, readNvidiaModel, readOpenRouterModel, readTutorApi, writeApiKey, writeNvidiaKey, writeNvidiaModel, writeOpenRouterModel, writeTutorApi, type TutorApi } from "@/lib/notebook/api-key";
 import { useNotebook } from "@/lib/notebook/store";
+import { testProviderConnection } from "@/lib/notebook/nvidia";
 import { Chip, Panel, QuietButton } from "./ui";
 
 export function SettingsScreen() {
@@ -24,6 +25,8 @@ export function SettingsScreen() {
   const [nvModel, setNvModel] = useState("");
   const [nvNote, setNvNote] = useState("");
   const [tutorApi, setTutorApi] = useState<TutorApi>("nvidia");
+  const [testingOr, setTestingOr] = useState(false);
+  const [testingNv, setTestingNv] = useState(false);
 
   useEffect(() => {
     setApiSaved(Boolean(readApiKey()));
@@ -171,6 +174,23 @@ export function SettingsScreen() {
           >
             Salva OpenRouter
           </QuietButton>
+          <QuietButton
+            disabled={testingOr}
+            onClick={async () => {
+              setTestingOr(true);
+              setApiNote("Provo la connessione OpenRouter…");
+              try {
+                await testProviderConnection("openrouter");
+                setApiNote("Connessione OpenRouter riuscita. Chiave e modello rispondono.");
+              } catch (error) {
+                setApiNote(error instanceof Error ? error.message : "Connessione OpenRouter non riuscita.");
+              } finally {
+                setTestingOr(false);
+              }
+            }}
+          >
+            {testingOr ? "Provo…" : "Prova connessione"}
+          </QuietButton>
           {apiSaved ? (
             <QuietButton
               onClick={() => {
@@ -229,6 +249,23 @@ export function SettingsScreen() {
             }}
           >
             Salva NVIDIA
+          </QuietButton>
+          <QuietButton
+            disabled={testingNv}
+            onClick={async () => {
+              setTestingNv(true);
+              setNvNote("Provo la connessione NVIDIA…");
+              try {
+                await testProviderConnection("nvidia");
+                setNvNote("Connessione NVIDIA riuscita. Chiave e modello rispondono.");
+              } catch (error) {
+                setNvNote(error instanceof Error ? error.message : "Connessione NVIDIA non riuscita.");
+              } finally {
+                setTestingNv(false);
+              }
+            }}
+          >
+            {testingNv ? "Provo…" : "Prova connessione"}
           </QuietButton>
           {nvSaved ? (
             <QuietButton
