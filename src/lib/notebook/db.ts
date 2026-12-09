@@ -111,12 +111,21 @@ export function migrateSnapshot(raw: unknown, now = Date.now()): Snapshot {
         return typeof w.id === "string" && typeof w.text === "string";
       })
     : [];
+  const draftsIn =
+    data.drafts && typeof data.drafts === "object" && !Array.isArray(data.drafts)
+      ? (data.drafts as Record<string, unknown>)
+      : {};
+  const drafts: Record<string, string> = {};
+  for (const [key, value] of Object.entries(draftsIn)) {
+    if (typeof value === "string" && value.trim()) drafts[key] = value;
+  }
   return {
     schema: SCHEMA,
     settings,
     cards: cards.length ? cards : base.cards,
     stats,
     writings: writings.slice(0, 40),
+    drafts,
   };
 }
 
