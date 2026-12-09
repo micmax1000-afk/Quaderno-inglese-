@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Mic, Volume2 } from "lucide-react";
 import { listenFor, type ListenItem } from "@/lib/notebook/content";
-import { generateSentences } from "@/lib/notebook/nvidia";
+import { activeAiLabel, generateSentences } from "@/lib/notebook/nvidia";
 import { similarity } from "@/lib/notebook/score";
 import { audioFailure, speakEnglish, startDictation } from "@/lib/notebook/speech";
 import { useNotebook } from "@/lib/notebook/store";
@@ -42,7 +42,7 @@ export function SpeakScreen() {
     try {
       const created = await generateSentences(settings.level);
       if (!created.length) {
-        setTutorError("NVIDIA non ha mandato frasi utilizzabili.");
+        setTutorError(`${activeAiLabel()} non ha mandato frasi utilizzabili.`);
         return;
       }
       setExtra((current) => [...created, ...current]);
@@ -52,7 +52,7 @@ export function SpeakScreen() {
       setTutor(null);
       setMicNote("");
     } catch (error) {
-      setTutorError(error instanceof Error ? error.message : "NVIDIA non risponde.");
+      setTutorError(error instanceof Error ? error.message : `${activeAiLabel()} non risponde.`);
     } finally {
       setMaking(false);
     }
@@ -184,7 +184,7 @@ export function SpeakScreen() {
         </Panel>
       ) : null}
       <QuietButton onClick={() => void makeSentences()} disabled={making}>
-        {making ? "NVIDIA sta scrivendo…" : "Crea frasi con NVIDIA"}
+        {making ? `${activeAiLabel()} sta scrivendo…` : `Crea frasi con ${activeAiLabel()}`}
       </QuietButton>
       <QuietButton onClick={next}>Frase successiva</QuietButton>
     </div>
