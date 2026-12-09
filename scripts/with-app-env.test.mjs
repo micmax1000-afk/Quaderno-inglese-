@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -92,9 +92,9 @@ test("the wrapped command runs with the app env applied", async () => {
   // real workspace depends on the gitignored `.grok/app-env.json`. Run the
   // same check against a temp workspace carrying that file instead.
   const root = makeWorkspace('{"VITE_AUTH_ENABLED":"false"}');
-  const wrapper = join(root, "scripts/with-app-env.mjs");
   mkdirSync(join(root, "scripts"), { recursive: true });
-  symlinkSync(WRAPPER, wrapper);
+  copyFileSync(WRAPPER, join(root, "scripts/with-app-env.mjs"));
+  const wrapper = join(root, "scripts/with-app-env.mjs");
   const { stdout } = await execFileAsync(process.execPath, [
     wrapper,
     process.execPath,
@@ -140,6 +140,8 @@ test("the CLI still runs when invoked through a symlinked path", async () => {
   // The symlinked tree is a temp workspace carrying `.grok/app-env.json`, so
   // the check does not depend on the gitignored local file.
   const root = makeWorkspace('{"VITE_AUTH_ENABLED":"false"}');
+  mkdirSync(join(root, "scripts"), { recursive: true });
+  copyFileSync(WRAPPER, join(root, "scripts/with-app-env.mjs"));
   const link = join(mkdtempSync(join(tmpdir(), "app-env-link-")), "scripts");
   symlinkSync(join(root, "scripts"), link);
   const { stdout } = await execFileAsync(process.execPath, [
