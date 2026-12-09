@@ -39,8 +39,8 @@ export function todaysCards(cards: Card[], level: Level, now = Date.now()): Card
   const due = cards
     .filter((card) => card.due <= now)
     .sort((a, b) => a.due - b.due || a.lapses - b.lapses);
-  const started = due.filter((card) => card.reps > 0);
-  const fresh = due.filter((card) => card.reps === 0 && card.level === level);
+  const started = due.filter((card) => card.reps > 0 || card.firstSeen !== undefined);
+  const fresh = due.filter((card) => card.reps === 0 && card.firstSeen === undefined && card.level === level);
   const allowance = newAllowance(cards, level, now);
   return [...started, ...fresh.slice(0, allowance)];
 }
