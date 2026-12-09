@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Headphones, Library, MessageCircle, PenLine, Settings } from "lucide-react";
+import { BookOpen, Headphones, Library, MessageCircle, NotebookPen, PenLine, Settings } from "lucide-react";
 import { useNotebook } from "@/lib/notebook/store";
 import type { Screen } from "@/lib/notebook/types";
+import { ErrorsScreen } from "./errors-screen";
 import { HomeScreen } from "./home-screen";
 import { SettingsScreen } from "./settings-screen";
 import { SpeakScreen } from "./speak-screen";
@@ -15,6 +16,7 @@ const NAV: { id: Screen; label: string; icon: typeof BookOpen }[] = [
   { id: "write", label: "Scrivi", icon: PenLine },
   { id: "speak", label: "Ascolta", icon: Headphones },
   { id: "talk", label: "Dialoghi", icon: MessageCircle },
+  { id: "errors", label: "Errori", icon: NotebookPen },
 ];
 
 export function AppShell() {
@@ -24,6 +26,7 @@ export function AppShell() {
   const hydrate = useNotebook((s) => s.hydrate);
   const addMinutes = useNotebook((s) => s.addMinutes);
   const streak = useNotebook((s) => s.stats.streak);
+  const openErrors = useNotebook((s) => s.errors.filter((e) => !e.done).length);
   const [keyboard, setKeyboard] = useState(false);
 
   useEffect(() => {
@@ -103,6 +106,7 @@ export function AppShell() {
           {screen === "write" ? <WriteScreen /> : null}
           {screen === "speak" ? <SpeakScreen /> : null}
           {screen === "talk" ? <TalkScreen /> : null}
+          {screen === "errors" ? <ErrorsScreen /> : null}
           {screen === "settings" ? <SettingsScreen /> : null}
         </main>
         <nav
@@ -110,7 +114,7 @@ export function AppShell() {
           aria-label="Sezioni"
           hidden={keyboard}
         >
-          <div className="mx-auto grid max-w-lg grid-cols-5">
+          <div className="mx-auto grid max-w-lg grid-cols-6">
             {NAV.map((item) => {
               const Icon = item.icon;
               const active = screen === item.id;
@@ -126,7 +130,14 @@ export function AppShell() {
                       : "flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[11px] leading-none font-semibold text-muted"
                   }
                 >
-                  <Icon className="size-5" aria-hidden="true" />
+                  <span className="relative">
+                    <Icon className="size-5" aria-hidden="true" />
+                    {item.id === "errors" && openErrors > 0 ? (
+                      <span className="absolute -top-2 -right-3 flex min-w-5 items-center justify-center rounded-full bg-pen px-1 text-[10px] leading-5 font-bold text-paper">
+                        {openErrors > 99 ? "99+" : openErrors}
+                      </span>
+                    ) : null}
+                  </span>
                   {item.label}
                 </button>
               );
