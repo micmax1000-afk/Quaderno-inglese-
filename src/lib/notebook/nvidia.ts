@@ -25,14 +25,9 @@ function extractJson(raw: string): Record<string, unknown> {
 }
 
 async function complete(system: string, user: string) {
-  if (readTutorApi() === "openrouter" && readOpenRouterKey()) {
-    try {
-      const text = await openRouterText(system, user, 0.7);
-      return extractJson(text);
-    } catch {
-      // Fallback NVIDIA se OpenRouter non risponde e la chiave NVIDIA è salvata.
-      if (!readNvidiaKey()) throw new Error("OpenRouter non risponde e non c'è una chiave NVIDIA salvata.");
-    }
+  if (readTutorApi() === "openrouter") {
+    const text = await openRouterText(system, user, 0.7);
+    return extractJson(text);
   }
   const text = await nvidiaText(system, user, 0.7);
   return extractJson(text);
