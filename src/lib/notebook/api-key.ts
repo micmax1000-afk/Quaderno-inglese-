@@ -4,21 +4,21 @@ const NVIDIA_KEY = "quaderno.nvidia";
 const NVIDIA_MODEL = "quaderno.nvidia.model";
 const TUTOR_API = "quaderno.tutor";
 
-export const DEFAULT_OPENROUTER_MODEL = "meta-llama/llama-3.3-70b-instruct";
-export const DEFAULT_NVIDIA_MODEL = "meta/llama-3.3-70b-instruct";
+export const DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite";
+export const DEFAULT_NVIDIA_MODEL = "nvidia/nemotron-3-ultra-550b-a55b";
 
 export const OPENROUTER_MODEL_PRESETS = [
-  "meta-llama/llama-3.3-70b-instruct",
-  "meta-llama/llama-3.1-8b-instruct",
-  "openai/gpt-4o-mini",
-  "google/gemini-2.0-flash-001",
+  "google/gemini-2.5-flash-lite",
+  "meta-llama/llama-4-scout",
+  "openai/gpt-5-mini",
+  "deepseek/deepseek-chat-v3.1",
 ] as const;
 
 export const NVIDIA_MODEL_PRESETS = [
+  "nvidia/nemotron-3-ultra-550b-a55b",
   "meta/llama-3.3-70b-instruct",
-  "meta/llama-3.1-8b-instruct",
-  "mistralai/mistral-large-2-instruct",
-  "microsoft/phi-3-mini-128k-instruct",
+  "deepseek-ai/deepseek-v4-flash",
+  "qwen/qwen3-235b-a22b",
 ] as const;
 
 export type TutorApi = "nvidia" | "openrouter";
