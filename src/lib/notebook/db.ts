@@ -13,6 +13,7 @@ export function defaultSettings(): Settings {
     speechRate: 0.92,
     autoSpeak: true,
     theme: "paper",
+    dailyGoalMinutes: 10,
   };
 }
 
@@ -77,6 +78,10 @@ export function migrateSnapshot(raw: unknown, now = Date.now()): Snapshot {
         : base.settings.speechRate,
     autoSpeak: settingsIn.autoSpeak !== false,
     theme: settingsIn.theme === "night" ? "night" : "paper",
+    dailyGoalMinutes:
+      typeof settingsIn.dailyGoalMinutes === "number" && settingsIn.dailyGoalMinutes > 0
+        ? Math.min(60, Math.max(5, Math.round(settingsIn.dailyGoalMinutes)))
+        : base.settings.dailyGoalMinutes,
   };
   const storedCards = Array.isArray(data.cards)
     ? data.cards.filter((card): card is Card => {
