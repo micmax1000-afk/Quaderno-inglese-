@@ -10,6 +10,8 @@ export function SettingsScreen() {
   const stats = useNotebook((s) => s.stats);
   const cards = useNotebook((s) => s.cards);
   const writings = useNotebook((s) => s.writings);
+  const errors = useNotebook((s) => s.errors);
+  const drafts = useNotebook((s) => s.drafts);
   const patchSettings = useNotebook((s) => s.patchSettings);
   const replaceAll = useNotebook((s) => s.replaceAll);
   const reset = useNotebook((s) => s.reset);
@@ -53,6 +55,13 @@ export function SettingsScreen() {
       cards,
       stats,
       writings,
+      errors,
+      drafts,
+      provider: {
+        tutorApi: readTutorApi(),
+        openRouterModel: readOpenRouterModel(),
+        nvidiaModel: readNvidiaModel(),
+      },
       exportedAt: new Date().toISOString(),
     };
     download("quaderno.json", JSON.stringify(payload, null, 2), "application/json");
@@ -71,6 +80,21 @@ export function SettingsScreen() {
     try {
       const raw = JSON.parse(await file.text()) as unknown;
       const error = replaceAll(raw);
+      if (!error && raw && typeof raw === "object") {
+        const provider = (raw as { provider?: { tutorApi?: unknown; openRouterModel?: unknown; nvidiaModel?: unknown } }).provider;
+        if (provider?.tutorApi === "nvidia" || provider?.tutorApi === "openrouter") {
+          writeTutorApi(provider.tutorApi);
+          setTutorApi(provider.tutorApi);
+        }
+        if (typeof provider?.openRouterModel === "string" && provider.openRouterModel.trim()) {
+          writeOpenRouterModel(provider.openRouterModel);
+          setApiModel(provider.openRouterModel);
+        }
+        if (typeof provider?.nvidiaModel === "string" && provider.nvidiaModel.trim()) {
+          writeNvidiaModel(provider.nvidiaModel);
+          setNvModel(provider.nvidiaModel);
+        }
+      }
       setMessage(error ?? "Quaderno importato.");
     } catch {
       setMessage("Questo file non è un JSON del quaderno.");
