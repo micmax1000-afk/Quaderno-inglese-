@@ -35,17 +35,5 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Diagnostica test (temporanea)
-        if: always()
-        run: |
-          for f in scripts/*.test.mjs; do
-            if node --test "$f" > /tmp/out.txt 2>&1; then
-              echo "PASS $f"
-            else
-              echo "FAIL $f"
-              grep -E "^not ok|^# fail" /tmp/out.txt || true
-            fi
-          done
-
       - name: Build
         run: npm run build
