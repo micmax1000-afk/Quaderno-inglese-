@@ -15,6 +15,7 @@ export function schedule(card: Card, grade: Grade, now = Date.now()): Card {
       interval: 0,
       reps: 0,
       lapses: lapses + 1,
+      firstSeen: card.firstSeen ?? now,
       due: now + 10 * 60 * 1000,
     };
   }
@@ -29,7 +30,7 @@ export function schedule(card: Card, grade: Grade, now = Date.now()): Card {
   if (grade === "easy") ease = Math.min(3, ease + 0.08);
   if (grade === "hard") ease = Math.max(1.3, ease - 0.12);
 
-  return { ...card, ease, interval, reps, lapses, due: now + interval * DAY };
+  return { ...card, ease, interval, reps, lapses, firstSeen: card.firstSeen ?? now, due: now + interval * DAY };
 }
 
 export function dueCards(cards: Card[], now = Date.now()) {
