@@ -335,6 +335,18 @@ export function SettingsScreen() {
             onChange={(event) => patchSettings({ speechRate: Number(event.target.value) })}
           />
         </label>
+        <label className="flex flex-col gap-2 text-sm">
+          <span className="font-semibold">Obiettivo giornaliero · {settings.dailyGoalMinutes} minuti</span>
+          <input
+            type="range"
+            min={5}
+            max={60}
+            step={5}
+            value={settings.dailyGoalMinutes}
+            aria-label="Obiettivo giornaliero in minuti"
+            onChange={(event) => patchSettings({ dailyGoalMinutes: Number(event.target.value) })}
+          />
+        </label>
         <button
           type="button"
           role="switch"
