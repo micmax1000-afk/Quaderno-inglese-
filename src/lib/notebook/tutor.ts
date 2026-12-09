@@ -104,22 +104,29 @@ function shape(data: Record<string, unknown>, cached: boolean): TutorResponse {
   };
 }
 
-async function callModel(apiKey: string, system: string, user: string) {
+type ModelConfig = {
+  url: string;
+  apiKey: string;
+  model: string;
+  extraHeaders?: Record<string, string>;
+};
+
+async function callModel(config: ModelConfig, system: string, user: string) {
   let last = "Il tutor non risponde.";
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      const res = await fetch("https://api.x.ai/v1/chat/completions", {
+      const res = await fetch(config.url, {
         method: "POST",
         signal: AbortSignal.timeout(12_000),
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
+          Authorization: `Bearer ${config.apiKey}`,
+          ...(config.extraHeaders ?? {}),
         },
         body: JSON.stringify({
-          model: "grok-4.5",
+          model: config.model,
           temperature: 0.3,
           max_tokens: 550,
-          response_format: { type: "json_object" },
           messages: [
             { role: "system", content: system },
             { role: "user", content: user },
@@ -176,8 +183,23 @@ export const askTutor = createServerFn({ method: "POST" })
     const cached = cache.get(key);
     if (cached && cached.ok) return { ...cached, cached: true };
 
-    const apiKey = process.env.XAI_API_KEY;
-    if (!apiKey) {
+    const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
+    const nvidiaKey = process.env.NVIDIA_API_KEY?.trim();
+    const modelConfig: ModelConfig | null = openRouterKey
+      ? {
+          url: "https://openrouter.ai/api/v1/chat/completions",
+          apiKey: openRouterKey,
+          model: process.env.OPENROUTER_MODEL?.trim() || "meta-llama/llama-3.3-70b-instruct",
+          extraHeaders: { "X-Title": "Quaderno" },
+        }
+      : nvidiaKey
+        ? {
+            url: "https://integrate.api.nvidia.com/v1/chat/completions",
+            apiKey: nvidiaKey,
+            model: process.env.NVIDIA_MODEL?.trim() || "meta/llama-3.3-70b-instruct",
+          }
+        : null;
+    if (!modelConfig) {
       return { ok: false, error: "Il tutor non è attivo in questo ambiente. Il quaderno offline funziona lo stesso." };
     }
     if (!allow()) {
@@ -205,7 +227,7 @@ export const askTutor = createServerFn({ method: "POST" })
       .join("\n");
 
     try {
-      const raw = await callModel(apiKey, system, user);
+      const raw = await callModel(modelConfig, system, user);
       const parsed = shape(extractJson(raw), false);
       remember(key, parsed);
       return parsed;
