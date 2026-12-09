@@ -54,6 +54,7 @@ export function freshSnapshot(now = Date.now()): Snapshot {
     cards: seedCards(now),
     stats: emptyStats(),
     writings: [],
+    drafts: {},
   };
 }
 
