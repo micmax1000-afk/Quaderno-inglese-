@@ -135,20 +135,34 @@ export function SettingsScreen() {
             className="h-12 rounded-2xl border border-rule bg-paper px-3"
           />
         </label>
+        <label className="flex flex-col gap-2 text-sm">
+          <span className="font-semibold">Modello OpenRouter</span>
+          <input
+            type="text"
+            autoComplete="off"
+            value={apiModel}
+            placeholder="meta-llama/llama-3.3-70b-instruct"
+            onChange={(event) => setApiModel(event.target.value)}
+            className="h-12 rounded-2xl border border-rule bg-paper px-3"
+          />
+        </label>
         <div className="flex gap-2">
           <QuietButton
             onClick={() => {
-              if (!apiDraft.trim()) {
-                setApiNote(apiSaved ? "La chiave già salvata resta attiva." : "Incolla prima la chiave.");
+              if (!apiDraft.trim() && !apiSaved) {
+                setApiNote("Incolla prima la chiave OpenRouter.");
                 return;
               }
-              writeApiKey(apiDraft);
-              setApiDraft("");
-              setApiSaved(true);
-              setApiNote("Chiave salvata su questo dispositivo.");
+              if (apiDraft.trim()) {
+                writeApiKey(apiDraft);
+                setApiDraft("");
+                setApiSaved(true);
+              }
+              writeOpenRouterModel(apiModel);
+              setApiNote("Chiave e modello OpenRouter salvati su questo dispositivo.");
             }}
           >
-            Salva chiave
+            Salva chiave e modello
           </QuietButton>
           {apiSaved ? (
             <QuietButton
