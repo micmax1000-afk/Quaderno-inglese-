@@ -1,6 +1,6 @@
 import { ArrowRight, Flame } from "lucide-react";
 import { WRITE_PROMPTS } from "@/lib/notebook/content";
-import { dueCards } from "@/lib/notebook/srs";
+import { todaysCards } from "@/lib/notebook/daily";
 import { useNotebook } from "@/lib/notebook/store";
 import { Panel, PrimaryButton, QuietButton } from "./ui";
 
@@ -18,7 +18,7 @@ export function HomeScreen() {
   const setScreen = useNotebook((s) => s.setScreen);
   const writings = useNotebook((s) => s.writings);
   const recent = writings.slice(0, 3);
-  const due = dueCards(cards).length;
+  const due = todaysCards(cards, settings.level).length;
   const prompt =
     WRITE_PROMPTS.find((item) => item.level === settings.level) ?? WRITE_PROMPTS[0];
 
