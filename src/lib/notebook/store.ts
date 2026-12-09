@@ -33,6 +33,7 @@ function persist(get: () => Notebook) {
       cards: state.cards,
       stats: state.stats,
       writings: state.writings,
+      drafts: state.drafts,
     });
   }, 80);
 }
@@ -124,6 +125,10 @@ export const useNotebook = create<Notebook>((set, get) => ({
         ].slice(0, 40)
       : get().writings;
     set({ writings, stats: touch(get().stats, kind) });
+    persist(get);
+  },
+  setDraft: (promptId, text) => {
+    set({ drafts: withDraft(get().drafts, promptId, text) });
     persist(get);
   },
   addMinutes: (minutes) => {
