@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LEVELS, type Level } from "@/lib/notebook/types";
-import { readApiKey, readNvidiaKey, readNvidiaModel, readTutorApi, writeApiKey, writeNvidiaKey, writeNvidiaModel, writeTutorApi, type TutorApi } from "@/lib/notebook/api-key";
+import { readApiKey, readNvidiaKey, readNvidiaModel, readOpenRouterModel, readTutorApi, writeApiKey, writeNvidiaKey, writeNvidiaModel, writeOpenRouterModel, writeTutorApi, type TutorApi } from "@/lib/notebook/api-key";
 import { useNotebook } from "@/lib/notebook/store";
 import { Chip, Panel, QuietButton } from "./ui";
 
@@ -17,6 +17,7 @@ export function SettingsScreen() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [apiDraft, setApiDraft] = useState("");
   const [apiSaved, setApiSaved] = useState(false);
+  const [apiModel, setApiModel] = useState("");
   const [apiNote, setApiNote] = useState("");
   const [nvDraft, setNvDraft] = useState("");
   const [nvSaved, setNvSaved] = useState(false);
@@ -26,6 +27,7 @@ export function SettingsScreen() {
 
   useEffect(() => {
     setApiSaved(Boolean(readApiKey()));
+    setApiModel(readOpenRouterModel());
     setNvSaved(Boolean(readNvidiaKey()));
     setNvModel(readNvidiaModel());
     setTutorApi(readTutorApi());
@@ -113,22 +115,22 @@ export function SettingsScreen() {
             NVIDIA
           </Chip>
           <Chip
-            active={tutorApi === "xai"}
+            active={tutorApi === "openrouter"}
             onClick={() => {
-              writeTutorApi("xai");
-              setTutorApi("xai");
+              writeTutorApi("openrouter");
+              setTutorApi("openrouter");
             }}
           >
-            xAI
+            OpenRouter
           </Chip>
         </div>
         <label className="flex flex-col gap-2 text-sm">
-          <span className="font-semibold">{apiSaved ? "Sostituisci la chiave" : "Chiave API"}</span>
+          <span className="font-semibold">{apiSaved ? "Sostituisci la chiave OpenRouter" : "Chiave OpenRouter"}</span>
           <input
             type="password"
             autoComplete="off"
             value={apiDraft}
-            placeholder={apiSaved ? "Chiave già salvata" : "xai-…"}
+            placeholder={apiSaved ? "Chiave già salvata" : "sk-or-…"}
             onChange={(event) => setApiDraft(event.target.value)}
             className="h-12 rounded-2xl border border-rule bg-paper px-3"
           />
