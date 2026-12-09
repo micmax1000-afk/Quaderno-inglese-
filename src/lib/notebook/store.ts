@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { loadSnapshot, migrateSnapshot, saveSnapshot, seedCards } from "./db";
+import { withDraft } from "./daily";
 import { dueCards, normalizeEn, schedule } from "./srs";
 import type { Card, Grade, Level, Screen, Settings, Snapshot, Stats } from "./types";
 
@@ -13,6 +14,7 @@ type Notebook = Snapshot & {
   review: (id: string, grade: Grade) => void;
   addCard: (input: { en: string; it: string; example?: string; level: Level }) => boolean;
   record: (kind: "write" | "talk" | "speak", text?: { promptId: string; text: string; offlineScore: number }) => void;
+  setDraft: (promptId: string, text: string) => void;
   addMinutes: (minutes: number) => void;
   replaceAll: (raw: unknown) => string | null;
   reset: () => void;
