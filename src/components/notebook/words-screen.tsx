@@ -111,7 +111,9 @@ export function WordsScreen() {
       <div className="flex items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl">Parole</h1>
-          <p className="text-sm text-muted">{due.length} in scadenza</p>
+          <p className="text-sm text-muted">
+            {due.length} in scadenza · {allowance} nuove oggi
+          </p>
         </div>
         <QuietButton className="w-auto" onClick={() => setBrowse((v) => !v)}>
           {browse ? "Ripassa" : "Mazzo"}
@@ -226,7 +228,11 @@ export function WordsScreen() {
       ) : (
         <Panel>
           <h2 className="text-2xl">Niente in scadenza</h2>
-          <p className="mt-2 text-muted">Aggiungi una parola che vuoi rivedere, oppure torna più tardi.</p>
+          <p className="mt-2 text-muted">
+            {newLimit
+              ? "Hai già visto le parole nuove di oggi: quelle che restano nel mazzo arrivano domani. Puoi comunque rivedere le carte già iniziate."
+              : "Aggiungi una parola che vuoi rivedere, oppure torna più tardi."}
+          </p>
         </Panel>
       )}
 
