@@ -169,7 +169,7 @@ export function SettingsScreen() {
               setApiNote("Chiave e modello OpenRouter salvati su questo dispositivo.");
             }}
           >
-            Salva chiave e modello
+            Salva OpenRouter
           </QuietButton>
           {apiSaved ? (
             <QuietButton
