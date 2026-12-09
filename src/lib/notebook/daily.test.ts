@@ -66,9 +66,9 @@ describe("limite giornaliero di parole nuove", () => {
 
   it("conta solo le nuove viste oggi, non quelle di ieri", () => {
     const cards = [
-      card({ id: "today", due: NOW }),
-      card({ id: "yesterday", due: NOW - DAY }),
-      card({ id: "started", reps: 2, due: NOW }),
+      card({ id: "today", firstSeen: NOW }),
+      card({ id: "yesterday", firstSeen: NOW - DAY }),
+      card({ id: "started", reps: 2, firstSeen: NOW - DAY }),
     ];
     assert.equal(newSeenToday(cards, "A1", NOW), 1);
     assert.equal(newAllowance(cards, "A1", NOW), NEW_PER_DAY - 1);
@@ -77,7 +77,7 @@ describe("limite giornaliero di parole nuove", () => {
 
   it("segnala il limite raggiunto dopo 5 nuove viste oggi", () => {
     const cards = Array.from({ length: NEW_PER_DAY }, (_, i) =>
-      card({ id: `n${i}`, due: NOW - i }),
+      card({ id: `n${i}`, firstSeen: NOW - i }),
     );
     assert.equal(isNewLimitReached(cards, "A1", NOW), true);
     assert.equal(newAllowance(cards, "A1", NOW), 0);
