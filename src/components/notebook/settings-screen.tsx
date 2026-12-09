@@ -185,7 +185,10 @@ export function SettingsScreen() {
           ) : null}
         </div>
         {apiNote ? <p className="text-sm">{apiNote}</p> : null}
-        <h2 className="pt-2 text-xl">NVIDIA</h2>
+      </Panel>
+
+      <Panel className="flex flex-col gap-3">
+        <h2 className="text-xl">API NVIDIA</h2>
         <p className="text-sm text-muted">
           La chiave di build.nvidia.com serve al tutor, alle parole e alle frasi. Resta su questo dispositivo.
           Il modello predefinito è meta/llama-3.3-70b-instruct.
