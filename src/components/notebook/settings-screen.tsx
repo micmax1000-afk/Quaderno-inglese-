@@ -124,6 +124,13 @@ export function SettingsScreen() {
             OpenRouter
           </Chip>
         </div>
+      </Panel>
+
+      <Panel className="flex flex-col gap-3">
+        <h2 className="text-xl">API OpenRouter</h2>
+        <p className="text-sm text-muted">
+          Chiave e modello OpenRouter per il Tutor, le parole, i temi e le frasi quando il provider attivo è OpenRouter. La chiave resta su questo dispositivo.
+        </p>
         <label className="flex flex-col gap-2 text-sm">
           <span className="font-semibold">{apiSaved ? "Sostituisci la chiave OpenRouter" : "Chiave OpenRouter"}</span>
           <input
