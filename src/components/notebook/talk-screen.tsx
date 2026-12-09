@@ -194,7 +194,7 @@ export function TalkScreen() {
         />
       </label>
       <PrimaryButton onClick={() => void sendFree()} disabled={busy || !settings.aiEnabled}>
-        {settings.aiEnabled ? (busy ? "Scrive…" : "Invia al tutor") : "Tutor spento"}
+        {settings.aiEnabled ? (busy ? "Scrive…" : "Chiedi a Tutor") : "Tutor spento"}
       </PrimaryButton>
       {note ? <p className="text-sm text-pen">{note}</p> : null}
     </div>
