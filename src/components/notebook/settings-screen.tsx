@@ -175,7 +175,7 @@ export function SettingsScreen() {
             type="text"
             autoComplete="off"
             value={apiModel}
-            placeholder="meta-llama/llama-3.3-70b-instruct"
+            placeholder="google/gemini-2.5-flash-lite"
             list="openrouter-model-presets"
             onChange={(event) => setApiModel(event.target.value)}
             className="h-12 rounded-2xl border border-rule bg-paper px-3"
@@ -248,7 +248,7 @@ export function SettingsScreen() {
         <h2 className="text-xl">API NVIDIA</h2>
         <p className="text-sm text-muted">
           La chiave di build.nvidia.com serve al tutor, alle parole e alle frasi quando il provider attivo è NVIDIA. Resta su questo dispositivo.
-          Il modello predefinito è meta/llama-3.3-70b-instruct.
+          Il modello predefinito è nvidia/nemotron-3-ultra-550b-a55b.
         </p>
         <label className="flex flex-col gap-2 text-sm">
           <span className="font-semibold">{nvSaved ? "Sostituisci la chiave NVIDIA" : "Chiave NVIDIA"}</span>
