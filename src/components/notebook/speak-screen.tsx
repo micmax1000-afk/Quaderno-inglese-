@@ -7,12 +7,13 @@ import { audioFailure, speakEnglish, startDictation } from "@/lib/notebook/speec
 import { useNotebook } from "@/lib/notebook/store";
 import { ask } from "@/lib/notebook/ask";
 import type { TutorResult } from "@/lib/notebook/types";
-import { Panel, PrimaryButton, QuietButton } from "./ui";
+import { Chip, Panel, PrimaryButton, QuietButton } from "./ui";
 import { ProviderBadge } from "./provider-badge";
 
 export function SpeakScreen() {
   const settings = useNotebook((s) => s.settings);
   const record = useNotebook((s) => s.record);
+  const patchSettings = useNotebook((s) => s.patchSettings);
   const logTutorErrors = useNotebook((s) => s.logTutorErrors);
   const itemsBase = useMemo(() => listenFor(settings.level), [settings.level]);
   const [extra, setExtra] = useState<ListenItem[]>([]);
@@ -145,6 +146,17 @@ export function SpeakScreen() {
           <Volume2 className="size-4" aria-hidden="true" />
           Ascolta in inglese
         </QuietButton>
+        <div className="mt-3 flex flex-wrap gap-2" aria-label="Velocità di lettura">
+          <Chip active={settings.speechRate <= 0.85} onClick={() => patchSettings({ speechRate: 0.8 })}>
+            Lenta
+          </Chip>
+          <Chip active={settings.speechRate > 0.85 && settings.speechRate <= 1} onClick={() => patchSettings({ speechRate: 0.95 })}>
+            Normale
+          </Chip>
+          <Chip active={settings.speechRate > 1} onClick={() => patchSettings({ speechRate: 1.1 })}>
+            Veloce
+          </Chip>
+        </div>
         <p className="mt-3 text-sm text-muted">La frase scritta compare dopo il confronto.</p>
       </Panel>
       <label className="flex flex-col gap-2">
