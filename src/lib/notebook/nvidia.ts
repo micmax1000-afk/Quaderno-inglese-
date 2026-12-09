@@ -28,6 +28,17 @@ export function activeAiLabel() {
   return readTutorApi() === "openrouter" ? "OpenRouter" : "NVIDIA";
 }
 
+export async function testProviderConnection(provider: "openrouter" | "nvidia") {
+  const system = "You are a connection check. Reply with exactly: OK";
+  const user = "Say OK.";
+  if (provider === "openrouter") {
+    await openRouterText(system, user, 0);
+  } else {
+    await nvidiaText(system, user, 0);
+  }
+  return provider === "openrouter" ? "OpenRouter" : "NVIDIA";
+}
+
 async function complete(system: string, user: string) {
   if (readTutorApi() === "openrouter") {
     const text = await openRouterText(system, user, 0.7);
