@@ -156,7 +156,19 @@ export function SettingsScreen() {
             onChange={(event) => setApiModel(event.target.value)}
             className="h-12 rounded-2xl border border-rule bg-paper px-3"
           />
+          <datalist id="openrouter-model-presets">
+            {OPENROUTER_MODEL_PRESETS.map((model) => (
+              <option key={model} value={model} />
+            ))}
+          </datalist>
         </label>
+        <div className="flex flex-wrap gap-2" aria-label="Modelli consigliati OpenRouter">
+          {OPENROUTER_MODEL_PRESETS.map((model) => (
+            <Chip key={model} active={apiModel === model} onClick={() => setApiModel(model)}>
+              {model}
+            </Chip>
+          ))}
+        </div>
         <div className="flex gap-2">
           <QuietButton
             onClick={() => {
@@ -234,7 +246,19 @@ export function SettingsScreen() {
             aria-label="Modello NVIDIA"
             className="h-12 rounded-2xl border border-rule bg-paper px-3"
           />
+          <datalist id="nvidia-model-presets">
+            {NVIDIA_MODEL_PRESETS.map((model) => (
+              <option key={model} value={model} />
+            ))}
+          </datalist>
         </label>
+        <div className="flex flex-wrap gap-2" aria-label="Modelli consigliati NVIDIA">
+          {NVIDIA_MODEL_PRESETS.map((model) => (
+            <Chip key={model} active={nvModel === model} onClick={() => setNvModel(model)}>
+              {model}
+            </Chip>
+          ))}
+        </div>
         <div className="flex gap-2">
           <QuietButton
             onClick={() => {
