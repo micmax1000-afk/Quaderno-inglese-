@@ -8,6 +8,7 @@ import { useNotebook } from "@/lib/notebook/store";
 import { ask } from "@/lib/notebook/ask";
 import type { TutorResult } from "@/lib/notebook/types";
 import { Panel, PrimaryButton, QuietButton } from "./ui";
+import { ProviderBadge } from "./provider-badge";
 
 export function SpeakScreen() {
   const settings = useNotebook((s) => s.settings);
@@ -126,6 +127,7 @@ export function SpeakScreen() {
     <div className="flex flex-col gap-4">
       <div>
         <h1 className="font-display text-3xl">Ascolta</h1>
+        <ProviderBadge />
         <p className="text-sm text-muted">Senti la frase, poi ripetila. Livello {settings.level}.</p>
       </div>
       <Panel>
