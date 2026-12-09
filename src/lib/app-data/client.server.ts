@@ -278,7 +278,9 @@ function tokenIdentityKey(token: string): string {
             .digest("base64url");
         }
       }
-    } catch {}
+    } catch {
+      // Token non leggibile: si ricade sull'hash del token intero qui sotto.
+    }
   }
   return createHash("sha256").update(token).digest("base64url");
 }
