@@ -102,7 +102,7 @@ export function SettingsScreen() {
         <h2 className="text-xl">Tutor</h2>
         <p className="text-sm text-muted">
           La correzione parte da questo telefono e va dritta all'API che scegli. Non c'è un server in mezzo.
-          La chiave resta sul dispositivo e non entra nel file esportato.
+          La chiave resta sul dispositivo e non entra nel file esportato. Il provider scelto qui vale per Tutor, parole, temi e frasi.
         </p>
         <div className="flex gap-2">
           <Chip
@@ -190,7 +190,7 @@ export function SettingsScreen() {
       <Panel className="flex flex-col gap-3">
         <h2 className="text-xl">API NVIDIA</h2>
         <p className="text-sm text-muted">
-          La chiave di build.nvidia.com serve al tutor, alle parole e alle frasi. Resta su questo dispositivo.
+          La chiave di build.nvidia.com serve al tutor, alle parole e alle frasi quando il provider attivo è NVIDIA. Resta su questo dispositivo.
           Il modello predefinito è meta/llama-3.3-70b-instruct.
         </p>
         <label className="flex flex-col gap-2 text-sm">
