@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Plus, Volume2 } from "lucide-react";
 import { LEVELS, type Grade, type Level } from "@/lib/notebook/types";
 import { audioFailure, speakEnglish } from "@/lib/notebook/speech";
-import { dueCards } from "@/lib/notebook/srs";
+import { isNewLimitReached, newAllowance, todaysCards } from "@/lib/notebook/daily";
 import { useNotebook } from "@/lib/notebook/store";
 import { generateWords } from "@/lib/notebook/nvidia";
 import { Chip, Panel, PrimaryButton, QuietButton } from "./ui";
@@ -57,8 +57,10 @@ export function WordsScreen() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
 
-  const due = useMemo(() => dueCards(cards), [cards]);
+  const due = useMemo(() => todaysCards(cards, settings.level), [cards, settings.level]);
   const card = due[0];
+  const allowance = newAllowance(cards, settings.level);
+  const newLimit = isNewLimitReached(cards, settings.level);
   const capped = sessionReviews >= 8 && due.length > 0 && !keepGoing;
 
   function grade(value: Grade) {
