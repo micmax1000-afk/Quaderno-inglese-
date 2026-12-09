@@ -39,11 +39,6 @@ export function WriteScreen() {
     setText(saved);
   }, [promptId, drafts]);
 
-  // Salva la bozza a ogni modifica, così non si perde chiudendo l'app.
-  useEffect(() => {
-    if (!promptId || loadedFor.current !== promptId) return;
-    setDraft(promptId, text);
-  }, [promptId, text, setDraft]);
 
   function changeLevel(level: Level) {
     patchSettings({ level });
