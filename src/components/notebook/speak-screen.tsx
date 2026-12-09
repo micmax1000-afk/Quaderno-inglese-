@@ -12,6 +12,7 @@ import { Panel, PrimaryButton, QuietButton } from "./ui";
 export function SpeakScreen() {
   const settings = useNotebook((s) => s.settings);
   const record = useNotebook((s) => s.record);
+  const logTutorErrors = useNotebook((s) => s.logTutorErrors);
   const itemsBase = useMemo(() => listenFor(settings.level), [settings.level]);
   const [extra, setExtra] = useState<ListenItem[]>([]);
   const items = useMemo(() => [...extra, ...itemsBase], [extra, itemsBase]);
@@ -108,8 +109,10 @@ export function SpeakScreen() {
         example: item.en,
         history: [],
       });
-      if (result.ok) setTutor(result);
-      else setTutorError(result.error);
+      if (result.ok) {
+        setTutor(result);
+        logTutorErrors("speak", heard.trim(), result.errors);
+      } else setTutorError(result.error);
     } catch {
       setTutorError("Tutor non raggiungibile.");
     } finally {
