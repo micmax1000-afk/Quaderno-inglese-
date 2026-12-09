@@ -7,10 +7,10 @@ export function todayKey(now = Date.now()): string {
 }
 
 /**
- * Carte nuove già viste oggi per livello: una carta è "nuova" se non è mai
- * stata ripassata (reps === 0) ed è entrata oggi. Le carte seed nascono già
- * tutte nel mazzo: contano solo quelle il cui `due` cade oggi, così il primo
- * giorno non risulta tutto esaurito e i giorni successivi partono puliti.
+ * Carte nuove già viste oggi per livello. Una carta conta come "vista" solo
+ * dopo la prima recensione (`firstSeen`): le carte seed nascono già nel mazzo
+ * ma non risultano viste finché non le apri, così il primo giorno non è
+ * esaurito e i giorni successivi ripartono puliti.
  */
 export function newSeenToday(
   cards: Card[],
@@ -21,8 +21,8 @@ export function newSeenToday(
   return cards.filter(
     (card) =>
       card.level === level &&
-      card.reps === 0 &&
-      todayKey(card.due) === day,
+      typeof card.firstSeen === "number" &&
+      todayKey(card.firstSeen) === day,
   ).length;
 }
 
