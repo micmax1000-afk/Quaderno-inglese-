@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LEVELS, type Level } from "@/lib/notebook/types";
-import { readApiKey, readNvidiaKey, readNvidiaModel, readOpenRouterModel, readTutorApi, writeApiKey, writeNvidiaKey, writeNvidiaModel, writeOpenRouterModel, writeTutorApi, type TutorApi } from "@/lib/notebook/api-key";
+import { NVIDIA_MODEL_PRESETS, OPENROUTER_MODEL_PRESETS, readApiKey, readNvidiaKey, readNvidiaModel, readOpenRouterModel, readTutorApi, writeApiKey, writeNvidiaKey, writeNvidiaModel, writeOpenRouterModel, writeTutorApi, type TutorApi } from "@/lib/notebook/api-key";
 import { useNotebook } from "@/lib/notebook/store";
 import { testProviderConnection } from "@/lib/notebook/nvidia";
 import { Chip, Panel, QuietButton } from "./ui";
@@ -152,6 +152,7 @@ export function SettingsScreen() {
             autoComplete="off"
             value={apiModel}
             placeholder="meta-llama/llama-3.3-70b-instruct"
+            list="openrouter-model-presets"
             onChange={(event) => setApiModel(event.target.value)}
             className="h-12 rounded-2xl border border-rule bg-paper px-3"
           />
@@ -229,6 +230,7 @@ export function SettingsScreen() {
           <input
             value={nvModel}
             onChange={(event) => setNvModel(event.target.value)}
+            list="nvidia-model-presets"
             aria-label="Modello NVIDIA"
             className="h-12 rounded-2xl border border-rule bg-paper px-3"
           />
