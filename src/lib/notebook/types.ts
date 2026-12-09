@@ -52,6 +52,7 @@ export type Snapshot = {
   cards: Card[];
   stats: Stats;
   writings: Writing[];
+  drafts: Record<string, string>;
 };
 
 export type TutorError = { original: string; correction: string; rule: string };
