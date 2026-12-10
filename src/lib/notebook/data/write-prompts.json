@@ -1,0 +1,172 @@
+[
+  {
+    "id": "a1-hello",
+    "level": "A1",
+    "title": "Presentati",
+    "promptIt": "Scrivi 3 frasi: come ti chiami, di dove sei e una cosa che ti piace.",
+    "tips": [
+      "I am…",
+      "I am from…",
+      "I like…"
+    ],
+    "keywords": [
+      "i am",
+      "from",
+      "like"
+    ],
+    "example": "I am Giulia. I am from Naples. I like the sea and good coffee."
+  },
+  {
+    "id": "a1-breakfast",
+    "level": "A1",
+    "title": "La colazione",
+    "promptIt": "Descrivi la tua colazione di oggi. Cosa mangi e bevi?",
+    "tips": [
+      "For breakfast I…",
+      "I have…",
+      "I drink…"
+    ],
+    "keywords": [
+      "breakfast",
+      "eat",
+      "drink"
+    ],
+    "example": "For breakfast I eat bread and fruit. I drink coffee with milk."
+  },
+  {
+    "id": "a1-family",
+    "level": "A1",
+    "title": "La famiglia",
+    "promptIt": "Presenta due persone della tua famiglia. Chi sono e cosa fanno?",
+    "tips": [
+      "This is my…",
+      "He is / She is…",
+      "They live…"
+    ],
+    "keywords": [
+      "my",
+      "is",
+      "live"
+    ],
+    "example": "This is my sister. She is a teacher. My father lives in Rome."
+  },
+  {
+    "id": "a2-weekend",
+    "level": "A2",
+    "title": "Il weekend",
+    "promptIt": "Racconta il weekend scorso: dove sei andato e con chi.",
+    "tips": [
+      "Last weekend I…",
+      "I went to…",
+      "It was…"
+    ],
+    "keywords": [
+      "last",
+      "went",
+      "was"
+    ],
+    "example": "Last weekend I went to the market with a friend. It was busy but fun."
+  },
+  {
+    "id": "a2-hotel",
+    "level": "A2",
+    "title": "In albergo",
+    "promptIt": "Scrivi un messaggio alla reception: hai una prenotazione e chiedi una camera tranquilla.",
+    "tips": [
+      "I have a reservation…",
+      "Could I…?",
+      "under the name…"
+    ],
+    "keywords": [
+      "reservation",
+      "room",
+      "could"
+    ],
+    "example": "Hello, I have a reservation under the name Rossi. Could I have a quiet room, please?"
+  },
+  {
+    "id": "a2-weather",
+    "level": "A2",
+    "title": "Che tempo fa",
+    "promptIt": "Descrivi il tempo oggi e cosa metti per uscire.",
+    "tips": [
+      "It is…",
+      "I am wearing…",
+      "because…"
+    ],
+    "keywords": [
+      "weather",
+      "wearing",
+      "because"
+    ],
+    "example": "The weather is cold and windy. I am wearing a coat because I walk to work."
+  },
+  {
+    "id": "b1-city",
+    "level": "B1",
+    "title": "La tua città",
+    "promptIt": "Dai un'opinione sulla tua città: un vantaggio e un problema.",
+    "tips": [
+      "In my opinion…",
+      "The best thing…",
+      "However…"
+    ],
+    "keywords": [
+      "opinion",
+      "however",
+      "because"
+    ],
+    "example": "In my opinion my city is lively. The best thing is the food. However, the traffic is a real problem because the buses are often late."
+  },
+  {
+    "id": "b1-sorry",
+    "level": "B1",
+    "title": "Una scusa",
+    "promptIt": "Scrivi una mail breve: sei in ritardo a un appuntamento e proponi un altro orario.",
+    "tips": [
+      "I am sorry…",
+      "I was delayed…",
+      "Would … be possible?"
+    ],
+    "keywords": [
+      "sorry",
+      "delayed",
+      "would"
+    ],
+    "example": "I am sorry I missed our appointment. The train was delayed. Would 4:30 be possible instead?"
+  },
+  {
+    "id": "b2-remote",
+    "level": "B2",
+    "title": "Lavoro da remoto",
+    "promptIt": "Argomenta: un vantaggio e un limite del lavoro da casa, poi la tua conclusione.",
+    "tips": [
+      "On the one hand…",
+      "The drawback is…",
+      "Overall…"
+    ],
+    "keywords": [
+      "drawback",
+      "although",
+      "overall"
+    ],
+    "example": "On the one hand remote work saves the commute. The drawback is that it is harder to switch off. Although I like the quiet, overall I prefer two days in the office."
+  },
+  {
+    "id": "b2-film",
+    "level": "B2",
+    "title": "Una recensione",
+    "promptIt": "Recensisci un film o una serie senza spoiler: tono, punto forte, e a chi lo consiglieresti.",
+    "tips": [
+      "What stands out…",
+      "It is worth…",
+      "I would recommend it to…"
+    ],
+    "keywords": [
+      "although",
+      "worth",
+      "recommend"
+    ],
+    "example": "What stands out is the pacing. Although the ending is abrupt, it is worth seeing. I would recommend it to anyone who likes quiet dramas."
+  }
+]
