@@ -45,11 +45,11 @@ test("il modello si può anche scrivere a mano", async ({ page }) => {
 
   const manual = page.getByLabel("Modello OpenRouter scritto a mano");
   await expect(manual).toBeVisible();
-  await manual.fill("openai/gpt-5-mini");
+  await manual.fill("test/modello-manuale");
   await page.getByRole("button", { name: "Usa", exact: true }).first().click();
   const openRouter = page.getByLabel("Modello OpenRouter", { exact: true });
-  await expect(openRouter).toHaveValue("openai/gpt-5-mini");
+  await expect(openRouter).toHaveValue("test/modello-manuale");
   await expect(
-    openRouter.locator('option[value="openai/gpt-5-mini"]'),
-  ).toHaveText("Modello salvato (openai/gpt-5-mini)");
+    openRouter.locator('option[value="test/modello-manuale"]'),
+  ).toHaveText("Modello salvato (test/modello-manuale)");
 });
