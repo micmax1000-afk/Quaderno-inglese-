@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [mia-lavoro]
+    branches: [main, mia-lavoro]
   pull_request:
 
 permissions:
@@ -34,6 +34,12 @@ jobs:
 
       - name: Test
         run: npm test
+
+      - name: Installa Chromium per lo smoke test
+        run: npx playwright install --with-deps chromium
+
+      - name: Smoke test e2e
+        run: npm run test:e2e
 
       - name: Build
         run: npm run build
