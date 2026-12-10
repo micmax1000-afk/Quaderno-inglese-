@@ -21,3 +21,6 @@ android/build
 android/local.properties
 *.apk
 
+
+test-results/
+playwright-report/
