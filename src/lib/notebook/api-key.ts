@@ -4,22 +4,71 @@ const NVIDIA_KEY = "quaderno.nvidia";
 const NVIDIA_MODEL = "quaderno.nvidia.model";
 const TUTOR_API = "quaderno.tutor";
 
-export const DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite";
-export const DEFAULT_NVIDIA_MODEL = "nvidia/nemotron-3-ultra-550b-a55b";
+export type ModelPreset = {
+  id: string;
+  label: string;
+  note: string;
+};
 
-export const OPENROUTER_MODEL_PRESETS = [
-  "google/gemini-2.5-flash-lite",
-  "meta-llama/llama-4-scout",
-  "openai/gpt-5-mini",
-  "deepseek/deepseek-chat-v3.1",
-] as const;
+// Solo modelli verificati il 2026-12-10 nel catalogo live del provider
+// (OpenRouter: GET https://openrouter.ai/api/v1/models;
+// NVIDIA: GET https://integrate.api.nvidia.com/v1/models).
+// Un modello fuori da questa lista non è "funzionante": va riverificato
+// con "Prova connessione" prima di aggiungerlo.
+export const OPENROUTER_MODEL_PRESETS: readonly ModelPreset[] = [
+  {
+    id: "google/gemini-2.5-flash-lite",
+    label: "Gemini 2.5 Flash Lite",
+    note: "Veloce ed economico",
+  },
+  {
+    id: "meta-llama/llama-4-scout",
+    label: "Llama 4 Scout",
+    note: "Buon equilibrio tra qualità e costo",
+  },
+  { id: "openai/gpt-5.2-chat", label: "GPT-5.2 Chat", note: "Veloce, per chat brevi" },
+  {
+    id: "deepseek/deepseek-chat-v3.1",
+    label: "DeepSeek V3.1",
+    note: "Ragionamento ibrido, economico",
+  },
+];
 
-export const NVIDIA_MODEL_PRESETS = [
-  "nvidia/nemotron-3-ultra-550b-a55b",
-  "meta/llama-3.3-70b-instruct",
-  "deepseek-ai/deepseek-v4-flash",
-  "qwen/qwen3-235b-a22b",
-] as const;
+export const NVIDIA_MODEL_PRESETS: readonly ModelPreset[] = [
+  { id: "nvidia/nemotron-3-ultra-550b-a55b", label: "Nemotron 3 Ultra", note: "Il più capace" },
+  {
+    id: "nvidia/nemotron-3.5-lightning-30b-a3b",
+    label: "Nemotron 3.5 Lightning",
+    note: "Il più veloce e leggero",
+  },
+  {
+    id: "mistralai/mistral-large-4-1t-a52b",
+    label: "Mistral Large 4",
+    note: "Multilingue, buono in italiano",
+  },
+  { id: "google/gemma-3-12b-it", label: "Gemma 3 12B", note: "Leggero e veloce" },
+];
+
+export const DEFAULT_OPENROUTER_MODEL = OPENROUTER_MODEL_PRESETS[0].id;
+export const DEFAULT_NVIDIA_MODEL = NVIDIA_MODEL_PRESETS[0].id;
+
+/**
+ * Opzioni del menù a tendina: i preset verificati, più il modello salvato
+ * se non è nella lista, così un valore vecchio o importato non va perso
+ * in silenzio e resta selezionabile e testabile con "Prova connessione".
+ */
+export function modelOptions(presets: readonly ModelPreset[], saved: string): ModelPreset[] {
+  const value = saved.trim();
+  if (!value || presets.some((preset) => preset.id === value)) return [...presets];
+  return [
+    ...presets,
+    {
+      id: value,
+      label: `Modello salvato (${value})`,
+      note: "Non è nella lista dei modelli verificati",
+    },
+  ];
+}
 
 export type TutorApi = "nvidia" | "openrouter";
 
