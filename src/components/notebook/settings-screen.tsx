@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LEVELS, type Level } from "@/lib/notebook/types";
-import { NVIDIA_MODEL_PRESETS, OPENROUTER_MODEL_PRESETS, modelOptions, readApiKey, readNvidiaKey, readNvidiaModel, readOpenRouterModel, readTutorApi, writeApiKey, writeNvidiaKey, writeNvidiaModel, writeOpenRouterModel, writeTutorApi, type TutorApi } from "@/lib/notebook/api-key";
+import { NVIDIA_MODEL_PRESETS, OPENROUTER_MODEL_PRESETS, modelOptions, readApiKey, readNvidiaKey, readNvidiaModel, readOpenRouterModel, readTutorApi, writeApiKey, writeNvidiaKey, writeNvidiaModel, writeOpenRouterModel, writeTutorApi, type ModelPreset, type TutorApi } from "@/lib/notebook/api-key";
+import { fetchNvidiaModels, fetchOpenRouterModels, mergeLiveModels } from "@/lib/notebook/model-catalog";
 import { useNotebook } from "@/lib/notebook/store";
 import { testProviderConnection } from "@/lib/notebook/nvidia";
 import { Chip, Panel, QuietButton } from "./ui";
@@ -29,6 +30,12 @@ export function SettingsScreen() {
   const [tutorApi, setTutorApi] = useState<TutorApi>("nvidia");
   const [testingOr, setTestingOr] = useState(false);
   const [testingNv, setTestingNv] = useState(false);
+  const [orLive, setOrLive] = useState<ModelPreset[] | null>(null);
+  const [nvLive, setNvLive] = useState<ModelPreset[] | null>(null);
+  const [orStatus, setOrStatus] = useState<"carico" | "live" | "offline">("carico");
+  const [nvStatus, setNvStatus] = useState<"carico" | "live" | "offline">("carico");
+  const [orManual, setOrManual] = useState("");
+  const [nvManual, setNvManual] = useState("");
 
   useEffect(() => {
     setApiSaved(Boolean(readApiKey()));
@@ -38,9 +45,44 @@ export function SettingsScreen() {
     setTutorApi(readTutorApi());
   }, []);
 
-  const apiOptions = modelOptions(OPENROUTER_MODEL_PRESETS, apiModel);
+  async function refreshOpenRouter() {
+    setOrStatus("carico");
+    try {
+      setOrLive(await fetchOpenRouterModels());
+      setOrStatus("live");
+    } catch {
+      setOrLive(null);
+      setOrStatus("offline");
+    }
+  }
+
+  async function refreshNvidia() {
+    setNvStatus("carico");
+    try {
+      setNvLive(await fetchNvidiaModels());
+      setNvStatus("live");
+    } catch {
+      setNvLive(null);
+      setNvStatus("offline");
+    }
+  }
+
+  // La lista modelli è live: all'apertura scarico i cataloghi, con i
+  // preset consigliati come ripiego se non c'è rete.
+  useEffect(() => {
+    void refreshOpenRouter();
+    void refreshNvidia();
+  }, []);
+
+  const apiOptions = modelOptions(
+    mergeLiveModels(OPENROUTER_MODEL_PRESETS, orLive ?? []),
+    apiModel,
+  );
+  const nvOptions = modelOptions(
+    mergeLiveModels(NVIDIA_MODEL_PRESETS, nvLive ?? []),
+    nvModel,
+  );
   const apiSelected = apiOptions.find((preset) => preset.id === apiModel);
-  const nvOptions = modelOptions(NVIDIA_MODEL_PRESETS, nvModel);
   const nvSelected = nvOptions.find((preset) => preset.id === nvModel);
 
   function download(filename: string, contents: string, type: string) {
@@ -192,6 +234,43 @@ export function SettingsScreen() {
             {apiSelected ? `${apiSelected.note} · ${apiSelected.id}` : ""}
           </span>
         </label>
+        <p className="text-xs text-muted">
+          {orStatus === "live"
+            ? `Lista live: ${apiOptions.length} modelli dal catalogo OpenRouter.`
+            : orStatus === "carico"
+              ? "Carico i modelli dal catalogo OpenRouter…"
+              : "Senza rete: mostro i modelli consigliati."}
+        </p>
+        <div className="flex gap-2">
+          <QuietButton disabled={orStatus === "carico"} onClick={() => void refreshOpenRouter()}>
+            Aggiorna lista
+          </QuietButton>
+        </div>
+        <div className="flex flex-col gap-2 text-sm">
+          <span className="font-semibold">Oppure scrivi un modello a mano</span>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              autoComplete="off"
+              value={orManual}
+              aria-label="Modello OpenRouter scritto a mano"
+              placeholder="es. openai/gpt-5.2-chat"
+              onChange={(event) => setOrManual(event.target.value)}
+              className="h-12 min-w-0 flex-1 rounded-2xl border border-rule bg-paper px-3"
+            />
+            <QuietButton
+              onClick={() => {
+                const value = orManual.trim();
+                if (!value) return;
+                setApiModel(value);
+                setOrManual("");
+                setApiNote("Modello scritto a mano impostato: premi «Salva OpenRouter» per salvarlo.");
+              }}
+            >
+              Usa
+            </QuietButton>
+          </div>
+        </div>
         <div className="flex gap-2">
           <QuietButton
             onClick={() => {
@@ -278,6 +357,43 @@ export function SettingsScreen() {
             {nvSelected ? `${nvSelected.note} · ${nvSelected.id}` : ""}
           </span>
         </label>
+        <p className="text-xs text-muted">
+          {nvStatus === "live"
+            ? `Lista live: ${nvOptions.length} modelli dal catalogo NVIDIA.`
+            : nvStatus === "carico"
+              ? "Carico i modelli dal catalogo NVIDIA…"
+              : "Senza rete: mostro i modelli consigliati."}
+        </p>
+        <div className="flex gap-2">
+          <QuietButton disabled={nvStatus === "carico"} onClick={() => void refreshNvidia()}>
+            Aggiorna lista
+          </QuietButton>
+        </div>
+        <div className="flex flex-col gap-2 text-sm">
+          <span className="font-semibold">Oppure scrivi un modello a mano</span>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              autoComplete="off"
+              value={nvManual}
+              aria-label="Modello NVIDIA scritto a mano"
+              placeholder="es. nvidia/nemotron-3-ultra-550b-a55b"
+              onChange={(event) => setNvManual(event.target.value)}
+              className="h-12 min-w-0 flex-1 rounded-2xl border border-rule bg-paper px-3"
+            />
+            <QuietButton
+              onClick={() => {
+                const value = nvManual.trim();
+                if (!value) return;
+                setNvModel(value);
+                setNvManual("");
+                setNvNote("Modello scritto a mano impostato: premi «Salva NVIDIA» per salvarlo.");
+              }}
+            >
+              Usa
+            </QuietButton>
+          </div>
+        </div>
         <div className="flex gap-2">
           <QuietButton
             onClick={() => {

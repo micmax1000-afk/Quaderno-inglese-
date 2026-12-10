@@ -22,7 +22,7 @@ Il tutor non usa un server. In Impostazioni scegli OpenRouter o NVIDIA e incolli
 - OpenRouter: chiave su [openrouter.ai/keys](https://openrouter.ai/keys), modello predefinito `google/gemini-2.5-flash-lite`
 - NVIDIA: chiave su [build.nvidia.com](https://build.nvidia.com/), modello predefinito `nvidia/nemotron-3-ultra-550b-a55b`
 
-Il modello si sceglie in Impostazioni, da un menù a tendina con solo modelli verificati nei cataloghi di OpenRouter e NVIDIA. Se un modello salvato in precedenza non è più nella lista, resta selezionabile e si può provare con "Prova connessione". Nessuna chiave entra nel repository.
+Il modello si sceglie in Impostazioni, da un menù a tendina con i modelli del catalogo live di OpenRouter e NVIDIA: all'apertura la lista viene aggiornata dal catalogo, con i modelli consigliati per primi e in cima anche senza rete. Se un modello salvato in precedenza non è più nella lista, resta selezionabile e si può provare con "Prova connessione". Si può anche scrivere un modello a mano e usarlo. Nessuna chiave entra nel repository.
 
 > **Attenzione:** le chiavi sono salvate in chiaro in `localStorage` sul dispositivo. Chiunque abbia accesso al dispositivo o al browser può leggerle: usa chiavi con limiti di spesa e revocane una se il dispositivo viene condiviso o smarrito.
 
