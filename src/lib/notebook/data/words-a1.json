@@ -1,0 +1,290 @@
+[
+  {
+    "level": "A1",
+    "en": "hello",
+    "it": "ciao",
+    "example": "Hello, my name is Luca."
+  },
+  {
+    "level": "A1",
+    "en": "please",
+    "it": "per favore",
+    "example": "A coffee, please."
+  },
+  {
+    "level": "A1",
+    "en": "thank you",
+    "it": "grazie",
+    "example": "Thank you for your help."
+  },
+  {
+    "level": "A1",
+    "en": "water",
+    "it": "acqua",
+    "example": "Can I have some water?"
+  },
+  {
+    "level": "A1",
+    "en": "bread",
+    "it": "pane",
+    "example": "I eat bread in the morning."
+  },
+  {
+    "level": "A1",
+    "en": "house",
+    "it": "casa",
+    "example": "Our house is near the station."
+  },
+  {
+    "level": "A1",
+    "en": "friend",
+    "it": "amico",
+    "example": "She is my best friend."
+  },
+  {
+    "level": "A1",
+    "en": "family",
+    "it": "famiglia",
+    "example": "My family lives in Bari."
+  },
+  {
+    "level": "A1",
+    "en": "today",
+    "it": "oggi",
+    "example": "Today is Monday."
+  },
+  {
+    "level": "A1",
+    "en": "tomorrow",
+    "it": "domani",
+    "example": "I work tomorrow."
+  },
+  {
+    "level": "A1",
+    "en": "morning",
+    "it": "mattina",
+    "example": "I study in the morning."
+  },
+  {
+    "level": "A1",
+    "en": "school",
+    "it": "scuola",
+    "example": "The school is closed today."
+  },
+  {
+    "level": "A1",
+    "en": "goodbye",
+    "it": "arrivederci",
+    "example": "Goodbye, see you tomorrow."
+  },
+  {
+    "level": "A1",
+    "en": "yes",
+    "it": "sì",
+    "example": "Yes, I would like some tea."
+  },
+  {
+    "level": "A1",
+    "en": "no",
+    "it": "no",
+    "example": "No, thank you. I am full."
+  },
+  {
+    "level": "A1",
+    "en": "sorry",
+    "it": "scusa",
+    "example": "Sorry, I do not understand."
+  },
+  {
+    "level": "A1",
+    "en": "excuse me",
+    "it": "mi scusi",
+    "example": "Excuse me, where is the station?"
+  },
+  {
+    "level": "A1",
+    "en": "name",
+    "it": "nome",
+    "example": "My name is Marco."
+  },
+  {
+    "level": "A1",
+    "en": "book",
+    "it": "libro",
+    "example": "This is a good book."
+  },
+  {
+    "level": "A1",
+    "en": "food",
+    "it": "cibo",
+    "example": "Italian food is delicious."
+  },
+  {
+    "level": "A1",
+    "en": "drink",
+    "it": "bevanda",
+    "example": "Can I have a cold drink?"
+  },
+  {
+    "level": "A1",
+    "en": "cat",
+    "it": "gatto",
+    "example": "The cat is under the table."
+  },
+  {
+    "level": "A1",
+    "en": "dog",
+    "it": "cane",
+    "example": "My dog likes to run."
+  },
+  {
+    "level": "A1",
+    "en": "car",
+    "it": "automobile",
+    "example": "The red car is new."
+  },
+  {
+    "level": "A1",
+    "en": "city",
+    "it": "città",
+    "example": "Rome is a big city."
+  },
+  {
+    "level": "A1",
+    "en": "street",
+    "it": "strada",
+    "example": "The street is quiet at night."
+  },
+  {
+    "level": "A1",
+    "en": "shop",
+    "it": "negozio",
+    "example": "The shop opens at nine."
+  },
+  {
+    "level": "A1",
+    "en": "teacher",
+    "it": "insegnante",
+    "example": "My teacher is very kind."
+  },
+  {
+    "level": "A1",
+    "en": "student",
+    "it": "studente",
+    "example": "I am a student."
+  },
+  {
+    "level": "A1",
+    "en": "day",
+    "it": "giorno",
+    "example": "Today is a beautiful day."
+  },
+  {
+    "level": "A1",
+    "en": "night",
+    "it": "notte",
+    "example": "Good night, sleep well."
+  },
+  {
+    "level": "A1",
+    "en": "week",
+    "it": "settimana",
+    "example": "See you next week."
+  },
+  {
+    "level": "A1",
+    "en": "year",
+    "it": "anno",
+    "example": "This year I travel to London."
+  },
+  {
+    "level": "A1",
+    "en": "time",
+    "it": "tempo; ora",
+    "example": "What time is it?"
+  },
+  {
+    "level": "A1",
+    "en": "money",
+    "it": "denaro",
+    "example": "I have no money today."
+  },
+  {
+    "level": "A1",
+    "en": "phone",
+    "it": "telefono",
+    "example": "My phone is in my bag."
+  },
+  {
+    "level": "A1",
+    "en": "welcome",
+    "it": "benvenuto",
+    "example": "Welcome to my house."
+  },
+  {
+    "level": "A1",
+    "en": "yesterday",
+    "it": "ieri",
+    "example": "Yesterday I stayed at home."
+  },
+  {
+    "level": "A1",
+    "en": "now",
+    "it": "adesso",
+    "example": "I am busy now."
+  },
+  {
+    "level": "A1",
+    "en": "here",
+    "it": "qui",
+    "example": "Come here, please."
+  },
+  {
+    "level": "A1",
+    "en": "there",
+    "it": "lì",
+    "example": "The shop is over there."
+  },
+  {
+    "level": "A1",
+    "en": "man",
+    "it": "uomo",
+    "example": "The man is my father."
+  },
+  {
+    "level": "A1",
+    "en": "woman",
+    "it": "donna",
+    "example": "The woman is a doctor."
+  },
+  {
+    "level": "A1",
+    "en": "mother",
+    "it": "madre",
+    "example": "My mother cooks well."
+  },
+  {
+    "level": "A1",
+    "en": "father",
+    "it": "padre",
+    "example": "My father works in Bari."
+  },
+  {
+    "level": "A1",
+    "en": "happy",
+    "it": "felice",
+    "example": "I am happy today."
+  },
+  {
+    "level": "A1",
+    "en": "big",
+    "it": "grande",
+    "example": "This is a big house."
+  },
+  {
+    "level": "A1",
+    "en": "small",
+    "it": "piccolo",
+    "example": "I have a small dog."
+  }
+]
