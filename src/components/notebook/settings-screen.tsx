@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LEVELS, type Level } from "@/lib/notebook/types";
-import { NVIDIA_MODEL_PRESETS, OPENROUTER_MODEL_PRESETS, readApiKey, readNvidiaKey, readNvidiaModel, readOpenRouterModel, readTutorApi, writeApiKey, writeNvidiaKey, writeNvidiaModel, writeOpenRouterModel, writeTutorApi, type TutorApi } from "@/lib/notebook/api-key";
+import { NVIDIA_MODEL_PRESETS, OPENROUTER_MODEL_PRESETS, modelOptions, readApiKey, readNvidiaKey, readNvidiaModel, readOpenRouterModel, readTutorApi, writeApiKey, writeNvidiaKey, writeNvidiaModel, writeOpenRouterModel, writeTutorApi, type TutorApi } from "@/lib/notebook/api-key";
 import { useNotebook } from "@/lib/notebook/store";
 import { testProviderConnection } from "@/lib/notebook/nvidia";
 import { Chip, Panel, QuietButton } from "./ui";
@@ -37,6 +37,11 @@ export function SettingsScreen() {
     setNvModel(readNvidiaModel());
     setTutorApi(readTutorApi());
   }, []);
+
+  const apiOptions = modelOptions(OPENROUTER_MODEL_PRESETS, apiModel);
+  const apiSelected = apiOptions.find((preset) => preset.id === apiModel);
+  const nvOptions = modelOptions(NVIDIA_MODEL_PRESETS, nvModel);
+  const nvSelected = nvOptions.find((preset) => preset.id === nvModel);
 
   function download(filename: string, contents: string, type: string) {
     const blob = new Blob([contents], { type });
@@ -171,28 +176,22 @@ export function SettingsScreen() {
         </label>
         <label className="flex flex-col gap-2 text-sm">
           <span className="font-semibold">Modello OpenRouter</span>
-          <input
-            type="text"
-            autoComplete="off"
+          <select
             value={apiModel}
-            placeholder="google/gemini-2.5-flash-lite"
-            list="openrouter-model-presets"
+            aria-label="Modello OpenRouter"
             onChange={(event) => setApiModel(event.target.value)}
             className="h-12 rounded-2xl border border-rule bg-paper px-3"
-          />
-          <datalist id="openrouter-model-presets">
-            {OPENROUTER_MODEL_PRESETS.map((model) => (
-              <option key={model} value={model} />
+          >
+            {apiOptions.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.label}
+              </option>
             ))}
-          </datalist>
+          </select>
+          <span className="text-xs text-muted">
+            {apiSelected ? `${apiSelected.note} · ${apiSelected.id}` : ""}
+          </span>
         </label>
-        <div className="flex flex-wrap gap-2" aria-label="Modelli consigliati OpenRouter">
-          {OPENROUTER_MODEL_PRESETS.map((model) => (
-            <Chip key={model} active={apiModel === model} onClick={() => setApiModel(model)}>
-              {model}
-            </Chip>
-          ))}
-        </div>
         <div className="flex gap-2">
           <QuietButton
             onClick={() => {
@@ -262,27 +261,23 @@ export function SettingsScreen() {
           />
         </label>
         <label className="flex flex-col gap-2 text-sm">
-          <span className="font-semibold">Modello</span>
-          <input
+          <span className="font-semibold">Modello NVIDIA</span>
+          <select
             value={nvModel}
-            onChange={(event) => setNvModel(event.target.value)}
-            list="nvidia-model-presets"
             aria-label="Modello NVIDIA"
+            onChange={(event) => setNvModel(event.target.value)}
             className="h-12 rounded-2xl border border-rule bg-paper px-3"
-          />
-          <datalist id="nvidia-model-presets">
-            {NVIDIA_MODEL_PRESETS.map((model) => (
-              <option key={model} value={model} />
+          >
+            {nvOptions.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.label}
+              </option>
             ))}
-          </datalist>
+          </select>
+          <span className="text-xs text-muted">
+            {nvSelected ? `${nvSelected.note} · ${nvSelected.id}` : ""}
+          </span>
         </label>
-        <div className="flex flex-wrap gap-2" aria-label="Modelli consigliati NVIDIA">
-          {NVIDIA_MODEL_PRESETS.map((model) => (
-            <Chip key={model} active={nvModel === model} onClick={() => setNvModel(model)}>
-              {model}
-            </Chip>
-          ))}
-        </div>
         <div className="flex gap-2">
           <QuietButton
             onClick={() => {
