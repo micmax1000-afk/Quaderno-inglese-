@@ -1,0 +1,86 @@
+[
+  {
+    "id": "l1",
+    "level": "A1",
+    "it": "Mi chiamo Anna e vivo a Torino.",
+    "en": "My name is Anna and I live in Turin."
+  },
+  {
+    "id": "l2",
+    "level": "A1",
+    "it": "Vorrei un tè, per favore.",
+    "en": "I would like a cup of tea, please."
+  },
+  {
+    "id": "l3",
+    "level": "A1",
+    "it": "Oggi non lavoro.",
+    "en": "I do not work today."
+  },
+  {
+    "id": "l4",
+    "level": "A1",
+    "it": "Dov'è la stazione?",
+    "en": "Where is the station?"
+  },
+  {
+    "id": "l5",
+    "level": "A2",
+    "it": "Di solito prendo l'autobus alle otto.",
+    "en": "I usually take the bus at eight."
+  },
+  {
+    "id": "l6",
+    "level": "A2",
+    "it": "Ho una prenotazione a nome Bianchi.",
+    "en": "I have a reservation in the name of Bianchi."
+  },
+  {
+    "id": "l7",
+    "level": "A2",
+    "it": "Scusa, sono in ritardo.",
+    "en": "Sorry, I am late."
+  },
+  {
+    "id": "l8",
+    "level": "A2",
+    "it": "Puoi ripetere, per favore?",
+    "en": "Could you repeat that, please?"
+  },
+  {
+    "id": "l9",
+    "level": "B1",
+    "it": "Secondo me è meglio partire prima.",
+    "en": "In my opinion it is better to leave earlier."
+  },
+  {
+    "id": "l10",
+    "level": "B1",
+    "it": "Il treno è in ritardo di venti minuti.",
+    "en": "The train is delayed by twenty minutes."
+  },
+  {
+    "id": "l11",
+    "level": "B1",
+    "it": "Sono riuscito a finire il testo.",
+    "en": "I managed to finish the text."
+  },
+  {
+    "id": "l12",
+    "level": "B2",
+    "it": "Il vantaggio principale è il tempo libero.",
+    "en": "The main advantage is the free time."
+  },
+  {
+    "id": "l13",
+    "level": "B2",
+    "it": "Nonostante il costo, ne è valsa la pena.",
+    "en": "Despite the cost, it was worthwhile."
+  },
+  {
+    "id": "l14",
+    "level": "B2",
+    "it": "Non darei per scontata quella conclusione.",
+    "en": "I would not take that for granted."
+  }
+]

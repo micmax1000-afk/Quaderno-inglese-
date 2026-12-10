@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { LEVELS, type Level } from "@/lib/notebook/types";
 import { NVIDIA_MODEL_PRESETS, OPENROUTER_MODEL_PRESETS, modelOptions, readApiKey, readNvidiaKey, readNvidiaModel, readOpenRouterModel, readTutorApi, writeApiKey, writeNvidiaKey, writeNvidiaModel, writeOpenRouterModel, writeTutorApi, type ModelPreset, type TutorApi } from "@/lib/notebook/api-key";
 import { fetchNvidiaModels, fetchOpenRouterModels, mergeLiveModels } from "@/lib/notebook/model-catalog";
+import { APK_PAGE_URL, APP_VERSION, checkForUpdate } from "@/lib/notebook/update-check";
 import { useNotebook } from "@/lib/notebook/store";
 import { testProviderConnection } from "@/lib/notebook/nvidia";
 import { Chip, Panel, QuietButton } from "./ui";
@@ -36,6 +37,8 @@ export function SettingsScreen() {
   const [nvStatus, setNvStatus] = useState<"carico" | "live" | "offline">("carico");
   const [orManual, setOrManual] = useState("");
   const [nvManual, setNvManual] = useState("");
+  const [updateStatus, setUpdateStatus] = useState<"controllo" | "aggiornata" | "nuova" | "offline">("controllo");
+  const [updateLatest, setUpdateLatest] = useState("");
 
   useEffect(() => {
     setApiSaved(Boolean(readApiKey()));
@@ -72,6 +75,28 @@ export function SettingsScreen() {
   useEffect(() => {
     void refreshOpenRouter();
     void refreshNvidia();
+  }, []);
+
+  // Controllo versione: se su main c'è una versione più nuova, avviso.
+  // Senza rete il controllo non parte e non succede niente.
+  useEffect(() => {
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setUpdateStatus("offline");
+      return;
+    }
+    let cancelled = false;
+    void checkForUpdate().then((latest) => {
+      if (cancelled) return;
+      if (latest) {
+        setUpdateLatest(latest);
+        setUpdateStatus("nuova");
+      } else {
+        setUpdateStatus("aggiornata");
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const apiOptions = modelOptions(
@@ -156,6 +181,26 @@ export function SettingsScreen() {
           {cards.length} parole · {writings.length} testi · {stats.reviews} ripassi
         </p>
       </div>
+
+      <Panel>
+        <h2 className="text-xl">Versione dell'app</h2>
+        <p className="mt-1 text-sm text-muted">Versione {APP_VERSION} installata.</p>
+        {updateStatus === "nuova" ? (
+          <p className="mt-2 text-sm">
+            È disponibile la versione {updateLatest}. Installala sopra l'app che hai, senza
+            disinstallarla, per non perdere il quaderno.{" "}
+            <a className="font-semibold underline" href={APK_PAGE_URL} target="_blank" rel="noreferrer">
+              Scarica il nuovo APK da GitHub Actions
+            </a>
+          </p>
+        ) : updateStatus === "controllo" ? (
+          <p className="mt-2 text-sm text-muted">Controllo se c'è una versione più nuova…</p>
+        ) : updateStatus === "offline" ? (
+          <p className="mt-2 text-sm text-muted">Senza rete non posso controllare gli aggiornamenti.</p>
+        ) : (
+          <p className="mt-2 text-sm text-muted">Hai l'ultima versione.</p>
+        )}
+      </Panel>
 
       <Panel>
         <h2 className="text-xl">Livello</h2>

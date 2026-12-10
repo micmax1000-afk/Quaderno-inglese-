@@ -1,0 +1,146 @@
+[
+  {
+    "id": "travel",
+    "title": "Viaggio",
+    "beats": [
+      {
+        "tutor": "Hi. Where are you going today?",
+        "tutorIt": "Dove vai oggi?",
+        "choices": [
+          {
+            "label": "A Roma, in treno",
+            "en": "I am going to Rome by train."
+          },
+          {
+            "label": "Solo a fare una passeggiata",
+            "en": "I am just going for a walk."
+          }
+        ]
+      },
+      {
+        "tutor": "Do you have a ticket already?",
+        "tutorIt": "Hai già il biglietto?",
+        "choices": [
+          {
+            "label": "Sì, sul telefono",
+            "en": "Yes, it is on my phone."
+          },
+          {
+            "label": "Non ancora",
+            "en": "Not yet. I need to buy one."
+          }
+        ]
+      },
+      {
+        "tutor": "What time do you need to leave?",
+        "tutorIt": "A che ora devi partire?",
+        "choices": [
+          {
+            "label": "Prima delle sei",
+            "en": "I need to leave before six."
+          },
+          {
+            "label": "Non ho fretta",
+            "en": "I am not in a hurry."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "food",
+    "title": "Al bar",
+    "beats": [
+      {
+        "tutor": "What can I get you?",
+        "tutorIt": "Cosa ti porto?",
+        "choices": [
+          {
+            "label": "Un cappuccino",
+            "en": "A cappuccino, please."
+          },
+          {
+            "label": "Solo acqua",
+            "en": "Just some water, please."
+          }
+        ]
+      },
+      {
+        "tutor": "Anything to eat?",
+        "tutorIt": "Qualcosa da mangiare?",
+        "choices": [
+          {
+            "label": "Un cornetto",
+            "en": "A croissant, please."
+          },
+          {
+            "label": "No, grazie",
+            "en": "No, thank you. That is all."
+          }
+        ]
+      },
+      {
+        "tutor": "Here or to take away?",
+        "tutorIt": "Qui o da portare via?",
+        "choices": [
+          {
+            "label": "Al tavolo",
+            "en": "I will have it here."
+          },
+          {
+            "label": "Da asporto",
+            "en": "To take away, please."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "work",
+    "title": "Lavoro",
+    "beats": [
+      {
+        "tutor": "How is your week going?",
+        "tutorIt": "Come va la settimana?",
+        "choices": [
+          {
+            "label": "Impegnativa",
+            "en": "It is a busy week."
+          },
+          {
+            "label": "Abbastanza tranquilla",
+            "en": "It is fairly quiet so far."
+          }
+        ]
+      },
+      {
+        "tutor": "Did you finish the report?",
+        "tutorIt": "Hai finito la relazione?",
+        "choices": [
+          {
+            "label": "Quasi",
+            "en": "Almost. I need another hour."
+          },
+          {
+            "label": "Sì, ieri",
+            "en": "Yes, I sent it yesterday."
+          }
+        ]
+      },
+      {
+        "tutor": "Shall we meet tomorrow morning?",
+        "tutorIt": "Ci vediamo domani mattina?",
+        "choices": [
+          {
+            "label": "Alle nove va bene",
+            "en": "Nine o'clock works for me."
+          },
+          {
+            "label": "Meglio il pomeriggio",
+            "en": "The afternoon would be better."
+          }
+        ]
+      }
+    ]
+  }
+]
