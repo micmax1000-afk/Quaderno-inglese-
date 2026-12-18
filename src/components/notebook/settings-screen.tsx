@@ -3,6 +3,12 @@ import { LEVELS, type Level } from "@/lib/notebook/types";
 import { NVIDIA_MODEL_PRESETS, OPENROUTER_MODEL_PRESETS, modelOptions, readApiKey, readNvidiaKey, readNvidiaModel, readOpenRouterModel, readTutorApi, writeApiKey, writeNvidiaKey, writeNvidiaModel, writeOpenRouterModel, writeTutorApi, type ModelPreset, type TutorApi } from "@/lib/notebook/api-key";
 import { fetchNvidiaModels, fetchOpenRouterModels, mergeLiveModels } from "@/lib/notebook/model-catalog";
 import { APK_PAGE_URL, APP_VERSION, checkForUpdate } from "@/lib/notebook/update-check";
+import {
+  nativeCheckForUpdate,
+  nativeSetAutoCheck,
+  nativeUpdaterState,
+  type NativeUpdaterState,
+} from "@/lib/notebook/native-updater";
 import { useNotebook } from "@/lib/notebook/store";
 import { testProviderConnection } from "@/lib/notebook/nvidia";
 import { Chip, Panel, QuietButton } from "./ui";
@@ -39,6 +45,13 @@ export function SettingsScreen() {
   const [nvManual, setNvManual] = useState("");
   const [updateStatus, setUpdateStatus] = useState<"controllo" | "aggiornata" | "nuova" | "offline">("controllo");
   const [updateLatest, setUpdateLatest] = useState("");
+  const [nativeUpdate, setNativeUpdate] = useState<NativeUpdaterState | null>(null);
+
+  // Nell'app Android l'aggiornamento è nativo (GitHub Releases): leggo
+  // versione/build installati e stato dell'avviso automatico.
+  useEffect(() => {
+    void nativeUpdaterState().then(setNativeUpdate);
+  }, []);
 
   useEffect(() => {
     setApiSaved(Boolean(readApiKey()));
@@ -182,24 +195,63 @@ export function SettingsScreen() {
         </p>
       </div>
 
-      <Panel>
-        <h2 className="text-xl">Versione dell'app</h2>
-        <p className="mt-1 text-sm text-muted">Versione {APP_VERSION} installata.</p>
-        {updateStatus === "nuova" ? (
-          <p className="mt-2 text-sm">
-            È disponibile la versione {updateLatest}. Installala sopra l'app che hai, senza
-            disinstallarla, per non perdere il quaderno.{" "}
-            <a className="font-semibold underline" href={APK_PAGE_URL} target="_blank" rel="noreferrer">
-              Scarica il nuovo APK da GitHub Actions
-            </a>
+      <Panel className="flex flex-col gap-3">
+        <div>
+          <h2 className="text-xl">Versione dell'app</h2>
+          <p className="mt-1 text-sm text-muted">
+            Versione {nativeUpdate ? nativeUpdate.versionName : APP_VERSION} installata
+            {nativeUpdate ? ` (build ${nativeUpdate.versionCode})` : ""}.
           </p>
-        ) : updateStatus === "controllo" ? (
-          <p className="mt-2 text-sm text-muted">Controllo se c'è una versione più nuova…</p>
-        ) : updateStatus === "offline" ? (
-          <p className="mt-2 text-sm text-muted">Senza rete non posso controllare gli aggiornamenti.</p>
-        ) : (
-          <p className="mt-2 text-sm text-muted">Hai l'ultima versione.</p>
-        )}
+          {nativeUpdate ? (
+            <p className="mt-2 text-sm text-muted">
+              L'app controlla da sola le nuove versioni e ti avvisa: l'aggiornamento si installa
+              sopra, senza perdere il quaderno.
+            </p>
+          ) : updateStatus === "nuova" ? (
+            <p className="mt-2 text-sm">
+              È disponibile la versione {updateLatest}. Installala sopra l'app che hai, senza
+              disinstallarla, per non perdere il quaderno.{" "}
+              <a className="font-semibold underline" href={APK_PAGE_URL} target="_blank" rel="noreferrer">
+                Scarica il nuovo APK da GitHub Actions
+              </a>
+            </p>
+          ) : updateStatus === "controllo" ? (
+            <p className="mt-2 text-sm text-muted">Controllo se c'è una versione più nuova…</p>
+          ) : updateStatus === "offline" ? (
+            <p className="mt-2 text-sm text-muted">Senza rete non posso controllare gli aggiornamenti.</p>
+          ) : (
+            <p className="mt-2 text-sm text-muted">Hai l'ultima versione.</p>
+          )}
+        </div>
+        {nativeUpdate ? (
+          <>
+            <QuietButton onClick={() => void nativeCheckForUpdate()}>
+              Controlla aggiornamenti
+            </QuietButton>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={nativeUpdate.autoCheck}
+              onClick={() => {
+                const next = !nativeUpdate.autoCheck;
+                setNativeUpdate({ ...nativeUpdate, autoCheck: next });
+                void nativeSetAutoCheck(next).then((saved) => {
+                  if (saved !== null) {
+                    setNativeUpdate((current) =>
+                      current ? { ...current, autoCheck: saved } : current,
+                    );
+                  }
+                });
+              }}
+              className="flex h-12 items-center justify-between rounded-full border border-rule px-4"
+            >
+              <span className="font-semibold">Avvisami delle nuove versioni</span>
+              <span className={nativeUpdate.autoCheck ? "text-pen" : "text-muted"}>
+                {nativeUpdate.autoCheck ? "Sì" : "No"}
+              </span>
+            </button>
+          </>
+        ) : null}
       </Panel>
 
       <Panel>

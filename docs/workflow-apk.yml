@@ -1,0 +1,88 @@
+# Workflow APK con pubblicazione della release per l'aggiornamento automatico.
+#
+# PASSO MANUALE (una volta sola): copia tutto questo file in
+# .github/workflows/apk.yml, sostituendo il contenuto attuale.
+# (Il connettore GitHub non può scrivere in .github/workflows.)
+#
+# Cosa fa in più rispetto al workflow attuale:
+# - gira anche sulle pull request (solo compilazione e test, nessuna release);
+# - esegue i test unitari Android;
+# - a ogni push su main pubblica una GitHub Release
+#   v<versione>-b<1000+run_number> con l'APK (quaderno-inglese.apk):
+#   è quella che l'app controlla per avvisare delle nuove versioni.
+#   Le note della release sono il messaggio del commit.
+
+name: APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Dipendenze
+        run: npm ci
+
+      - name: Build web
+        run: npm run build
+
+      - name: Copia il sito e sincronizza Android
+        run: |
+          rm -rf www
+          mkdir -p www
+          cp -a .vercel/output/static/. www/
+          npx cap sync android
+
+      - name: Test Android
+        working-directory: android
+        run: ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Compila l'APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Quaderno
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      # Solo push su main: pubblica la release che l'app usa per aggiornarsi.
+      # Il numero di build (1000+run_number) è lo stesso versionCode
+      # calcolato in android/app/build.gradle.
+      - name: Pubblica la release per l'aggiornamento automatico
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          BUILD="$((1000 + GITHUB_RUN_NUMBER))"
+          TAG="v${VERSION}-b${BUILD}"
+          cp android/app/build/outputs/apk/debug/app-debug.apk quaderno-inglese.apk
+          git log -1 --pretty=%B > release-notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" quaderno-inglese.apk --clobber
+          else
+            gh release create "$TAG" quaderno-inglese.apk \
+              --title "Quaderno ${VERSION} (build ${BUILD})" \
+              --notes-file release-notes.md
+          fi
