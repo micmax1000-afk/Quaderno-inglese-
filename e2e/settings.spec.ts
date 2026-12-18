@@ -15,7 +15,7 @@ test("le impostazioni hanno un menù a tendina per i modelli", async ({ page }) 
   await page.goto("/");
   await openSettings(page);
 
-  await expect(page.locator("text=Versione 1.2.0 installata.").first()).toBeVisible();
+  await expect(page.locator("text=Versione 1.3.0 installata.").first()).toBeVisible();
 
   const openRouter = page.getByLabel("Modello OpenRouter", { exact: true });
   await expect(openRouter).toBeVisible();
