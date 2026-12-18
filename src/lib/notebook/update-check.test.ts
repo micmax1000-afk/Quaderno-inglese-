@@ -17,8 +17,8 @@ describe("confronto versioni", () => {
     assert.equal(isNewerVersion("1.2.0", "1.2.0"), false);
   });
 
-  it("la versione dell'app è 1.2.0", () => {
-    assert.equal(APP_VERSION, "1.2.0");
+  it("la versione dell'app è 1.3.0", () => {
+    assert.equal(APP_VERSION, "1.3.0");
   });
 });
 
